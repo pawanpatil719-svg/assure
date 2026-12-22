@@ -209,5 +209,5 @@ const v1to2=d0=>{const d=JSON.parse(JSON.stringify(d0)),T=(k)=>d[k]||{},mv=(o,a,
  for(const k of Object.keys(d)){const m=/^(src|chg)_(\d+)$/.exec(k);if(m&&OLDNUM[m[2]]){const nk=m[1]+'_'+OLDNUM[m[2]];if(d[nk]==null)d[nk]=d[k];delete d[k]}}
  /* तुकडी असलेल्या वर्गांची जुनी वर्गस्तरीय माहिती "अ" तुकडीत */
  const rs=new Set(classes(d,1));for(const k of ['q51','q57','q45'])if(d[k])for(const nm of Object.keys(d[k]))if(!rs.has(nm)&&rs.has(nm+' अ')&&!d[k][nm+' अ']){d[k][nm+' अ']=d[k][nm];delete d[k][nm]}
- d.v=2;return d};
+ d.v=2;d.conv=1;return d};
 const OFFICE='अपर आयुक्त :- नाशिक     प्रकल्प कार्यालय :- एकात्मिक आदिवासी विकास प्रकल्प यावल ता.यावल, जि.जळगाव';
