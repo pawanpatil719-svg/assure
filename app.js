@@ -104,7 +104,9 @@ const prevUi=f=>{const d=PV.D;if(!d||['fixed','gps','calc'].includes(f.y)||!seen
  if(['table','staff'].includes(f.y))return `<details class="prev"><summary>मागील भेटीची माहिती (${day})</summary><p class="pre">${esc(t)}</p></details>`;
  return `<p class="prev">मागील (${day}): <b class="${bad?'bad':''}">${esc(t)}</b></p>`};
 const OPEN=new Set;
-const fieldUi=f=>{let b;const pm=pMode(f);if(pm==='off')return '';if(f.y==='area'&&f.opt&&!D[f.k]&&!OPEN.has(f.k))return `<div class="f" data-f="${f.k}"${seen(f)?'':' hidden'}><button type="button" class="small" data-area="${f.k}">+ ${esc(f.l||'अभिप्राय')} लिहा (ऐच्छिक)</button>${view==='prof'?'':prevUi(f)}</div>`;const need=!f.opt&&pm!=='opt'&&!['calc','fixed'].includes(f.y)?` <span class="need" data-need="${f.k}"${filled(f)?' hidden':''}>(आवश्यक)</span>`:'';const hp=f.help?f.help(D):f.note;
+const cmtUi=f=>{const k=f.k+'_c';return D[k]||OPEN.has(k)?`<div class="cm"><label for="c-${f.k}">अभिप्राय (ऐच्छिक)</label><textarea id="c-${f.k}" data-p="${k}" rows="2">${esc(D[k]||'')}</textarea></div>`:`<button type="button" class="small" data-cmt="${f.k}">+ अभिप्राय (ऐच्छिक)</button>`};
+const fieldUi=f=>{const h=fieldUi0(f);if(f.y!=='pick'||f.q.prof||view==='prof'||!h||remote)return h;const i=h.lastIndexOf('</div>');return h.slice(0,i)+cmtUi(f)+h.slice(i)};
+const fieldUi0=f=>{let b;const pm=pMode(f);if(pm==='off')return '';if(f.y==='area'&&f.opt&&!D[f.k]&&!OPEN.has(f.k))return `<div class="f" data-f="${f.k}"${seen(f)?'':' hidden'}><button type="button" class="small" data-area="${f.k}">+ ${esc(f.l||'अभिप्राय')} लिहा (ऐच्छिक)</button>${view==='prof'?'':prevUi(f)}</div>`;const need=!f.opt&&pm!=='opt'&&!['calc','fixed'].includes(f.y)?` <span class="need" data-need="${f.k}"${filled(f)?' hidden':''}>(आवश्यक)</span>`:'';const hp=f.help?f.help(D):f.note;
  if(f.y==='pick')b=chips(f.k,f.o);else if(f.y==='multi')b=chips(f.k,f.o,1);else if(f.y==='table')b=tableUi(f);else if(f.y==='staff')b=staffUi(f);else if(f.y==='photo')b=photoUi(f);
  else if(f.y==='calc')b=`<output data-o="${f.k}">${esc(f.c(D))||'–'}</output>`;else if(f.y==='fixed')b=`<output>${esc(f.k==='date'?dmy(D.date):f.k==='time'?hm(D.time):D[f.k])||'–'}</output>`;
  else if(f.y==='gps')b=`<output id="gpso">${esc(D.gps||'नोंद नाही')}</output><button type="button" id="gps" style="margin-top:8px">ठिकाण पुन्हा घ्या</button>`;else b=inp(f.k,f.y,f.o);
@@ -196,7 +198,7 @@ async function buildPages(d,onp,o={}){
    for(const l of L){await need(lh);for(const s of l){font(size,s.b);x.fillStyle=s.c||INK;x.fillText(s.t,X+s.x,y+size)}y+=lh}};
   const blank='----------------------------------------';
   const tbl=async(cols,head,rows,grp)=>{const W=PW-2*MX,sum=cols.reduce((a,b)=>a+b.w,0),ws=cols.map(q=>q.w/sum*W),fs=cols.length>9?8:9.5,lh=fs*1.5,pad=3;
-   const line=async(cells,bold,fill,noBreak)=>{font(fs,bold);const L=cells.map((t,i)=>wrap(t??'',ws[i]-2*pad)),h=Math.max(...L.map(l=>l.length))*lh+6;if(!noBreak&&y+h>PH-42){await end();start();await heads()}let X=MX;L.forEach((l,i)=>{if(fill){x.fillStyle='#eee';x.fillRect(X,y,ws[i],h)}x.strokeStyle='#222';x.lineWidth=.6;x.strokeRect(X,y,ws[i],h);font(fs,bold);x.fillStyle=bold?INK:(cols[i].lab?INK:PEN);l.forEach((t,j)=>x.fillText(t,X+pad,y+3+fs+j*lh));X+=ws[i]});y+=h};
+   const line=async(cells,bold,fill,noBreak)=>{font(fs,bold);const L=cells.map((t,i)=>wrap(t??'',ws[i]-2*pad)),h=Math.max(...L.map(l=>l.length))*lh+6;if(!noBreak&&y+h>PH-42){await end();start();await heads()}let X=MX;L.forEach((l,i)=>{if(fill){x.fillStyle='#eee';x.fillRect(X,y,ws[i],h)}x.strokeStyle='#222';x.lineWidth=.6;x.strokeRect(X,y,ws[i],h);font(fs,bold);x.fillStyle=bold?INK:(cols[i].lab?INK:PEN);const num_=!bold&&/^[-+]?[\d.,]+%?$/.test(String(cells[i]??'').trim());if(num_){x.textAlign='center';l.forEach((t,j)=>x.fillText(t,X+ws[i]/2,y+3+fs+j*lh));x.textAlign='left'}else l.forEach((t,j)=>x.fillText(t,X+pad,y+3+fs+j*lh));X+=ws[i]});y+=h};
    const heads=async()=>{if(grp){font(fs,1);const h=lh+6;let X=MX,i=0;while(i<cols.length){let j=i,w=0;while(j<cols.length&&grp[j]===grp[i]){w+=ws[j];j++}x.fillStyle='#eee';x.fillRect(X,y,w,h);x.strokeStyle='#222';x.lineWidth=.6;x.strokeRect(X,y,w,h);x.fillStyle=INK;x.fillText(clip(grp[i],w-6),X+pad,y+3+fs);X+=w;i=j}y+=h}await line(head,1,1,1)};
    await need(90);await heads();for(const r of rows)await line(r.c,r.b);y+=6};
   /* मजकूर */
@@ -207,9 +209,12 @@ async function buildPages(d,onp,o={}){
   await para([...kv('पदनाम',d.desig),{t:'        '},...kv('मोबाइल क्रमांक',d.mobile)],MX,PW-2*MX);
   await para(kv('भेट दिलेल्या आश्रमशाळेचे नाव',d.school+' ('+d.type+'), ता. '+d.taluka),MX,PW-2*MX);
   await para([...kv('भेटीचा दिनांक',dmy(d.date)),{t:'        '},...kv('वेळ',hm(d.time)),{t:'        '},...kv('ठिकाण',d.gps)],MX,PW-2*MX);
-  await para([...kv('मुख्याध्यापक',d.hm),{t:'        '},...kv('मोबाइल',d.hmm)],MX,PW-2*MX);y+=6;
-  let pn=0;const annex=[];
-  for(const q of ALLQ){if(!q.n&&!q.prof)continue;if(q.if&&!q.if(d))continue;const md=qMode(q);if(md==='off'&&!d['src_'+q.n])continue;const f0=q.f.find(f=>seen(f,d));await need(['table','staff'].includes(f0&&f0.y)?130:50);await para([{t:(q.n?qn(q)+'. ':'')+q.t,b:1},...(md!=='ask'&&q.n?[{t:'  (दि. '+dmy(d['src_'+q.n])+' च्या भेटीनुसार)'}]:[])],MX,PW-2*MX);
+  await para([...kv(d.hm2?'मुख्याध्यापक (प्राथमिक)':'मुख्याध्यापक',d.hm),{t:'        '},...kv('मोबाइल',d.hmm)],MX,PW-2*MX);if(d.hm2)await para([...kv('मुख्याध्यापक (माध्यमिक)',d.hm2),{t:'        '},...kv('मोबाइल',d.hmm2)],MX,PW-2*MX);y+=6;
+  let pn=0;const annex=[];let lastS=-1;
+  const sect=async t=>{await need(60);font(14,1);x.fillStyle=INK;x.textAlign='center';x.fillText(t,PW/2,y+16);x.textAlign='left';x.strokeStyle='#999';x.lineWidth=.5;x.beginPath();x.moveTo(PW/2-90,y+24);x.lineTo(PW/2+90,y+24);x.stroke();y+=38};
+  const pics=async L=>{const gw=(PW-2*MX-24)/3,gh=168;for(let i=0;i<L.length;i+=3){await need(gh);for(let j=0;j<3&&L[i+j];j++){const a=L[i+j],X=MX+j*(gw+12);x.strokeStyle='#bbb';x.lineWidth=.5;x.strokeRect(X,y,gw,124);if(real){const im=await loadImg(await getPhoto(a.id).catch(()=>null));if(im){const s=Math.min((gw-4)/im.width,120/im.height);x.drawImage(im,X+(gw-im.width*s)/2,y+(124-im.height*s)/2,im.width*s,im.height*s)}else{font(10);x.fillStyle=INK;x.fillText('फोटो उघडला नाही',X+10,y+60)}}
+    font(8.5);x.fillStyle=INK;x.fillText(clip('फोटो क्र. '+a.no+' – '+(a.cap||'')+(a.up?' (अपलोड दस्तऐवज)':''),gw),X,y+136);x.fillStyle='#555';font(7.5);x.fillText(dmy(a.at.slice(0,10))+' '+a.at.slice(11)+(a.up?'':a.la==null?', ठिकाण नाही':', '+a.la.toFixed(5)+', '+a.lo.toFixed(5)),X,y+150)}y+=gh}};
+  for(const q of ALLQ){if(!q.n&&!q.prof)continue;if(q.if&&!q.if(d))continue;if(q.step!==lastS&&!(q.f[0]&&/^x\d/.test(q.f[0].k))){if(lastS>=0){await end();start()}else y+=4;lastS=q.step;await sect(STEPS[q.step].t)}const QP=[];const md=qMode(q);if(md==='off'&&!d['src_'+q.n])continue;const f0=q.f.find(f=>seen(f,d));await need(['table','staff'].includes(f0&&f0.y)?130:50);await para([{t:(q.n?qn(q)+'. ':'')+q.t,b:1},...(md!=='ask'&&q.n?[{t:'  (दि. '+dmy(d['src_'+q.n])+' च्या भेटीनुसार)'}]:[])],MX,PW-2*MX);
    for(const f of q.f){if(!seen(f,d))continue;const v=d[f.k];if(f.later&&d[f.k+'_later']){await para([{t:f.l+' :- '},{t:'नंतर भरणार',c:PEN}],MX+14,PW-2*MX-14,10.5);continue}if(f.y==='table'&&f.opt&&!filled(f,d))continue;
     if(f.y==='table'){const rws=rowsOf(f,d).filter((z,i)=>!f.add||i===0||rowHas(f,z,d));if(!rws.length)continue;if(f.l)await need(110);if(f.l)await para([{t:f.l}],MX+14,PW-2*MX-14,10.5);
      const cols=[{w:.45,lab:1}],head=['अ.क्र'],g=[' '];if(!f.add&&!f.nolab){cols.push({w:f.cls?1.1:1.9,lab:1});head.push(f.head||'');g.push(' ')}
@@ -220,18 +225,19 @@ async function buildPages(d,onp,o={}){
      await tbl(cols,head,rows,f.cols.some(z=>z.g)?g:null);continue}
     if(f.y==='staff'){const rows=f.posts.flatMap((t,i)=>{const s=(v||{})[i]||{},e=(s.e||[]).filter(z=>z&&(z.n||z.s)),L=e.length?e:[{}];return L.map((z,j)=>({c:[j?'':String(i+1),j?'':t,z.n||'',j?'':s.m||'',j?'':s.b||'',j?'':String(sub(s.m,s.b)),j?'':s.a||'',z.s==='हजर'?'हजर':'',z.s&&z.s!=='हजर'?z.s:'']}))});
      await tbl([{w:.45,lab:1},{w:1.6,lab:1},{w:2.2},{w:.65},{w:.75},{w:.6},{w:1.2},{w:.7},{w:1}],['अ.क्र','पदनाम','कर्मचारी नाव','मंजूर','भरलेली','रिक्त','पर्यायी व्यवस्था','हजर','गैरहजर/ रजेवर'],rows);continue}
-    if(f.y==='photo'){if(md!=='ask'||pMode(f)==='off'||pMode(f)==='opt'&&!(v||[]).length)continue;const a=v||[],nos=a.map(z=>{pn++;annex.push({...z,no:pn,cap:(q.n?'मुद्दा '+q.n+' : ':'')+f.l});return pn});if(!nos.length&&f.opt)continue;await para([{t:f.l+' :- '},nos.length?{t:(o.photos?'सोबत जोडला आहे':'कार्यालय प्रतीत जोडला आहे')+' (फोटो क्र. '+nos.join(', ')+')',c:PEN}:{t:'जोडलेला नाही'}],MX+14,PW-2*MX-14,10.5);continue}
+    if(f.y==='photo'){if(md!=='ask'||pMode(f)==='off'||pMode(f)==='opt'&&!(v||[]).length)continue;const a=v||[],L=a.map(z=>({...z,no:++pn,cap:f.l.replace(/चा फोटो.*|ची प्रत.*|ाचा फोटो.*/,'').replace(/ \(.*\)/,'')})),nos=L.map(z=>z.no);if(d[f.k+'_na']){await para([{t:f.l+' :- '},{t:'उपलब्ध नाही: '+d[f.k+'_na'],c:PEN,b:1}],MX+14,PW-2*MX-14,10.5);continue}if(!nos.length&&f.opt)continue;await para([{t:f.l+' :- '},nos.length?{t:(o.photos?'खाली जोडला आहे':'कार्यालय प्रतीत जोडला आहे')+' (फोटो क्र. '+nos.join(', ')+')',c:PEN}:{t:'जोडलेला नाही'}],MX+14,PW-2*MX-14,10.5);if(o.photos)QP.push(...L);continue}
     const t=f.y==='calc'?String(f.c(d)):f.y==='date'?dmy(v):f.y==='time'?hm(v):Array.isArray(v)?v.join(', '):v;
     if(!t&&f.opt)continue;
-    await para([...(f.l?[{t:f.l+' :- '}]:[{t:'उत्तर :- '}]),t?{t,c:PEN,b:1}:{t:blank}],MX+14,PW-2*MX-14,10.5)}
-   y+=5}
+    await para([...(f.l?[{t:f.l+' :- '}]:[{t:'उत्तर :- '}]),t?{t,c:PEN,b:1}:{t:blank}],MX+14,PW-2*MX-14,10.5);if(f.y==='pick'&&(d[f.k+'_c']||'').trim())await para([{t:'अभिप्राय :- '},{t:d[f.k+'_c'],c:PEN}],MX+28,PW-2*MX-28,10)}
+   if(QP.length)await pics(QP);y+=5}
   if((d.why||'').trim())await para(kv('अपूर्ण माहितीचे कारण',d.why),MX,PW-2*MX);
   const ch=Object.entries(d).filter(([k,v])=>/^chg_/.test(k)&&v);for(const [k,v] of ch)await para(kv('आढळलेला बदल ('+(k==='chg_p'?'शाळा ओळखपत्र':'मुद्दा '+k.slice(4))+')',v),MX,PW-2*MX);
-  const bd=Object.entries(FL).filter(([,z])=>z&&z[1]).map(([id,z])=>({i:flagInfo(id,z),z})).sort((a,b)=>a.i.n-b.i.n);
+  const MS=missing(d),bd=Object.entries(FL).filter(([id,z])=>z&&z[1]&&FIELD[id.split('/')[0].replace(/_na$/,'')]).map(([id,z])=>({i:flagInfo(id,z),z})).sort((a,b)=>a.i.n-b.i.n);
   if((o.cm||[]).length){await need(130);y+=4;await para([{t:'मागील भेटीशी तुलना: पूर्तता, बाकी व नवीन त्रुटी',b:1}],MX,PW-2*MX,12);await tbl([{w:.6,lab:1},{w:3.6,lab:1},{w:1.6},{w:1.6},{w:1.4}],['मुद्दा','बाब','मागील भेट','सध्या','स्थिती'],o.cm.map(z=>({c:[String(z.n),z.l,z.a,z.b,z.s]})))}
-  else if(bd.length){await need(130);y+=4;await para([{t:'भेटीत आढळलेल्या त्रुटी: '+bd.length,b:1}],MX,PW-2*MX,12);await tbl([{w:.6,lab:1},{w:4.6,lab:1},{w:2.4}],['मुद्दा','बाब','आढळलेली स्थिती'],bd.map(z=>({c:[String(z.i.n),z.i.l,z.z[0]]})))}
+  if(MS.length){await end();start();await sect('अपूर्ण माहिती व त्रुटी');await para([{t:'अपूर्ण माहिती (भरलेली नाही): '+MS.length,b:1}],MX,PW-2*MX,12);await tbl([{w:.6,lab:1},{w:4.6,lab:1},{w:2.4}],['मुद्दा','बाब','पान'],MS.map(z=>({c:[String(z.q.n||'–'),(z.f.l||z.q.t).replace(/ \(.*\)/,''),STEPS[z.step].t]})))}
+  if(!(o.cm||[]).length&&bd.length){if(!MS.length){await end();start();await sect('अपूर्ण माहिती व त्रुटी')}await need(130);y+=4;await para([{t:'भेटीत आढळलेल्या त्रुटी (नाही / अपुरी / उपलब्ध नाही): '+bd.length,b:1}],MX,PW-2*MX,12);await tbl([{w:.6,lab:1},{w:4.6,lab:1},{w:2.4}],['मुद्दा','बाब','आढळलेली स्थिती'],bd.map(z=>({c:[String(z.i.n),z.i.l,z.z[0]]})))}
   await need(205);y+=14;const cw=(PW-2*MX-30)/2,top=y;
-  for(const [t,n,g,X] of [['शाळा मुख्याध्यापक',d.hm,'मुख्याध्यापक',MX],['तपासणी अधिकारी',d.officer,d.desig,MX+cw+30]]){x.strokeStyle='#888';x.lineWidth=.6;x.strokeRect(X,top,cw,104);font(9);x.fillStyle='#777';x.fillText('स्वाक्षरी व शिक्का',X+6,top+14);
+  for(const [t,n,g,X] of [['शाळा मुख्याध्यापक',d.hm,'मुख्याध्यापक',MX],['तपासणी अधिकारी',d.officer,d.desig,MX+cw+30]]){
    let Y=top+122;font(11,1);x.fillStyle=INK;x.fillText(t,X,Y);for(const [l,v] of [['नाव',n],['पदनाम',g],['दिनांक','']]){Y+=17;font(10.5);x.fillStyle=INK;x.fillText(l+' :- ',X,Y);const w=x.measureText(l+' :- ').width;x.fillStyle=v?PEN:'#777';x.fillText(v?clip(v,cw-w):'--------------------------',X+w,Y)}}
   y=top+185;
   if(annex.length&&o.photos){await end();start();font(14,1);x.fillStyle=INK;x.fillText('जोडलेले फोटो',MX,y+14);y+=30;const gw=(PW-2*MX-24)/3,gh=232;
@@ -245,9 +251,9 @@ async function makePdf(pages){const enc=new TextEncoder,parts=[],off=[];let len=
  const xr=len,t=3+n*3;w('xref\n0 '+t+'\n0000000000 65535 f \n'+Array.from({length:t-1},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+t+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
 const imgPage=async i=>{const cv=document.createElement('canvas');cv.width=Math.round(PW*K);cv.height=Math.round(PH*K);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);if(i){const s=Math.min(cv.width*.94/i.width,cv.height*.94/i.height);x.drawImage(i,(cv.width-i.width*s)/2,(cv.height-i.height*s)/2,i.width*s,i.height*s)}return jpg(cv,.88)};
 
-const fileName=d=>('ASSURE '+(d.school||'शाळा')+' '+(dmy(d.date).replaceAll('/','-'))).replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').slice(0,90)+'.pdf';
+const fileName=d=>('ASSURE - '+(d.school||'शाळा')+(/आश्रमशाळा/.test(d.school||'')?'':' आश्रमशाळा')+' तपासणी प्रणाली '+(dmy(d.date).replaceAll('/','-'))).replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').slice(0,90)+'.pdf';
 let pdf=null,urls=[];
-const pdfUi=pages=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=pages.map(p=>URL.createObjectURL(p));const r=R;
+const pdfUi=pages=>{try{document.title=fileName(D).replace(/\.pdf$/,'')}catch(e){}urls.forEach(u=>URL.revokeObjectURL(u));urls=pages.map(p=>URL.createObjectURL(p));const r=R;
  app.innerHTML=`<div class="np"><h2>A4 PDF तयार आहे</h2><p class="mut">${pages.length} पाने, ${(pdf.size/1048576).toFixed(1)} MB. ${remote?'<button data-back="1">मागे</button>':`<b class="${r.sent?'good':'bad'}">${r.sent?'कार्यालयाला पोहोचले.':'कार्यालयाला पाठवणे बाकी.'}</b>`}</p><div class="acts"><button class="main" id="dpdf">PDF डाउनलोड</button><button id="prt">प्रिंट काढा (A4)</button>${navigator.canShare?'<button id="shr">शेअर करा</button>':''}${remote?'':`${r.sent?'':'<button id="snd">कार्यालयाला पाठवा</button>'}<button id="sgn">${r.sig?'सही-शिक्का पानाचा फोटो घेतला आहे':'सही-शिक्का पानाचा फोटो घ्या'}</button>${r.sent?'':'<button id="edit">दुरुस्ती करा</button>'}`}</div></div><div id="pages">${urls.map((u,i)=>`<img src="${u}" alt="पान ${i+1}">`).join('')}</div>`};
 const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download=fileName(D);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 const working=t=>{view='pdf';bars(false);app.innerHTML=`<div class="np"><h2>${t}</h2><p id="prog" role="status">सुरू…</p></div>`;scrollTo(0,0)};
@@ -304,7 +310,7 @@ const waitUi=()=>{view='wait';bars(false);$('#home').hidden=true;app.innerHTML=`
 /* ---------- मुख्य पान ---------- */
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(view==='home')home()});
 const card=(h,m,s,a)=>`<article class="v"><b>${h}</b><p class="mut">${m}</p><p>${s}</p><div class="acts">${a}</div></article>`;
-const home=async()=>{if(R&&!remote&&view!=='prof')await save(1);camClose();R=null;D={};remote=false;view='home';LS.set('as-open',null);$('#ttl').textContent=BRAND;bars(false);
+const home=async()=>{document.title=BRAND;if(R&&!remote&&view!=='prof')await save(1);camClose();R=null;D={};remote=false;view='home';LS.set('as-open',null);$('#ttl').textContent=BRAND;bars(false);
  if(!API){app.innerHTML='<h2>सर्व्हरची लिंक भरलेली नाही</h2><p>config.js फाइलमध्ये Google Web app ची लिंक टाका.</p>';return}if(!ME)return regUi(true);if(ME.out)return regUi(true);if(ME.status!=='मंजूर')return waitUi();if(ME.first)return pwUi(true);
  const L=(await st.all('rec')).sort((a,b)=>b.upd-a.upd);if(view!=='home')return;const desk=ME.role!=='insp';
  app.innerHTML=`<div class="hero"><img src="logo.png" alt="आदिवासी विकास विभाग, महाराष्ट्र शासन"><div><h2>${esc(ME.name)}</h2><p class="mut">${esc(ME.desig)}<br>${ROLE[ME.role]||''}${ME.admin?', प्रणाली नियंत्रक':''}</p></div></div>${SET.status?`<p class="band">${esc(SET.status)}</p>`:''}
@@ -423,6 +429,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
  if(s.later){const k=s.later+'_later';D[k]?delete D[k]:D[k]=1;return redraw(s.later)}
  if(s.emp){const o=(D.q18??={})[s.emp]??={};o.e??=[{}];if(!o.e.length)o.e.push({});o.e.push({});const d=b.closest('details'),t=document.createElement('div');t.innerHTML=staffUi(FIELD.q18);const n=t.children[+s.emp];n.open=true;d.replaceWith(n);return save()}
  if(s.cam){const f=FIELD[s.cam],r=R;if((D[f.k]||[]).length>=4)return say('एका बाबीसाठी जास्तीत जास्त 4 फोटो.');return camOpen(D.school+' | '+(f.q.n?f.q.n+'. ':'')+f.l.replace(/ \(.*\)/,''),async o=>{const m=await keepPhoto(r.id,o);(D[f.k]??=[]).push(m);await save(1);redraw(f.k);if(m.la==null)say('फोटो जतन झाला, पण ठिकाण मिळाले नाही.')})}
+ if(s.cmt){OPEN.add(s.cmt+'_c');redraw(s.cmt);setTimeout(()=>{const t=$('#c-'+s.cmt);t&&t.focus()},50);return}
  if(s.na){const k=s.na;if(D[k+'_na']){delete D[k+'_na'];return redraw(k)}const why=await askTxt('हा दस्तऐवज / वस्तू उपलब्ध नसल्याचे कारण लिहा. ही बाब त्रुटी म्हणून नोंदवली जाईल.');if(why){D[k+'_na']=why;redraw(k)}return}
  if(s.rm){const [k,id]=s.rm.split('|');if(!await ask('हा फोटो काढून टाकायचा का ?','काढून टाका'))return;D[k]=D[k].filter(z=>z.id!==id);await st.del('pho',id);return redraw(k)}
  if(s.area){OPEN.add(s.area);redraw(s.area);const z=$('#'+pid(s.area));z&&z.focus();return}
