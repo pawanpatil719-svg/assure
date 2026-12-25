@@ -471,7 +471,7 @@ let DS=null,DF={t:'',y:''},NAV=[],CUR=null;
 const nav=f=>{NAV.push(f);view='dash';bars(false);f();scrollTo(0,0)};
 const back=()=>{if(view==='dash'&&NAV.length>1)NAV.pop();view='dash';remote=false;R=null;D={};bars(false);(NAV.at(-1)||base())();scrollTo(0,0)};
 const again=()=>{view='dash';(NAV.at(-1)||base())()};
-const dash=async keep=>{R=null;remote=false;view='dash';ttl();bars(false);if(!keep||!NAV.length)NAV=[base()];ttl();if(!DS){try{const c=await st.get('prev','ds:'+ME.id);if(c&&c.d&&!DS){DS=c.d;DS._old=1;ayApply()}}catch(_){}}if(!DS)app.innerHTML=`<h2>${atHub()?SETU:'तपासणी गोषवारा'}</h2><p role="status">माहिती येत आहे…</p>`;else{again();if(DS._old)say('मागील जतन माहिती दाखवत आहे ('+(DS.at||'').slice(0,16).replace('T',' ')+'). नवीन माहिती येत आहे…',4000)}try{const d=await api('dash');d.at=stamp();DS=d;ayApply();st.put('prev',{id:'ds:'+ME.id,d}).catch(()=>{})}catch(e){if(!DS){app.innerHTML=`<h2>माहिती उघडली नाही</h2><p>${esc(e.message)}</p><button class="main" id="dash">पुन्हा प्रयत्न करा</button>`;return}say(e.message+' आधीची माहिती दाखवत आहे.')}if(view==='dash')again()};
+const dash=async keep=>{R=null;remote=false;view='dash';ttl();bars(false);if(!keep||!NAV.length)NAV=[base()];ttl();if(!DS){try{const c=await st.get('prev','ds:'+ME.id);if(c&&c.d&&!DS){DS=c.d;DS._old=1;ayApply()}}catch(_){}}if(atHub())hub();else if(!DS)app.innerHTML='<h2>तपासणी गोषवारा</h2><p role="status">माहिती येत आहे…</p>';else{again();if(DS._old)say('मागील जतन माहिती दाखवत आहे ('+(DS.at||'').slice(0,16).replace('T',' ')+'). नवीन माहिती येत आहे…',4000)}try{const d=await api('dash');d.at=stamp();DS=d;ayApply();st.put('prev',{id:'ds:'+ME.id,d}).catch(()=>{})}catch(e){if(atHub()){if(e.code==='AUTH')home();return}if(!DS){app.innerHTML=`<h2>माहिती उघडली नाही</h2><p>${esc(e.message)}</p><button class="main" id="dash">पुन्हा प्रयत्न करा</button>`;return}say(e.message+' आधीची माहिती दाखवत आहे.')}if(view==='dash')again()};
 const VDONE=v=>v.st==='पूर्ण'&&!!v.signed;
 const modelOf=F=>DS.schools.filter(s=>(!F.t||s.t===F.t)&&(!F.y||s.y===F.y)).map(s=>{const P=progress(DS.visits.filter(v=>v.sc===s.c&&v.st==='पूर्ण')),l=P.at(-1),ay0=P.filter(p=>ayOf(p.v.date)===AY).length,ay=P.filter(p=>ayOf(p.v.date)===AY&&VDONE(p.v)&&isReg(p.v)).length;return {s,P,l,ay,prof:DS.profs[s.c]||'',k:stateOf(l,ay0)}});
 const model=()=>modelOf(DF);
@@ -1267,40 +1267,11 @@ const atHome=()=>view==='hub'||view==='home'&&!(OFFICER_OK()&&ME.role==='hm');
 const SVD=[['assure','ASSURE','प्रशासन व तपासणी',1],['shaurya','शौर्य','क्रीडा स्पर्धा',0],['swasthya','स्वास्थ्य ट्रॅक','आरोग्य व आहार',0]];
 const svRows=()=>`<h3 class="sec">विभाग निवडा</h3><div class="svl">${SVD.map(([k,n,t,on])=>{const x=`<img src="v-${k}.webp" alt="" width="52" height="52"><span class="svn"><b>${n}</b><small>${t}</small></span>`;return on?`<button type="button" class="svr" data-sv="${k}">${x}<span class="svo">उघडा ›</span></button>`:`<div class="svr off">${x}<span class="svs">लवकरच</span></div>`}).join('')}</div>`;
 const hubTop=sub=>`<div class="hubh"><img src="setu-logo.webp" alt="प्रगती सेतू" width="92" height="92"><div><h2>${esc(ME.role==='hm'?(ME.hmi||{}).n1||ME.name:ME.name)}</h2><p class="mut">${sub}</p></div></div>`;
-const hubList=(L,none)=>`<h3 class="sec">आज माझ्याकडे प्रलंबित</h3>${L.length?L.join(''):`<p class="okbox">${none||'सध्या प्रलंबित काम नाही.'}</p>`}`;
-const hubJobs=()=>{const L=[],add=(l,n,u,a,c)=>{if(n)L.push([c,rowB(l,n+(u?' '+u:''),a,c)])},H=DS.hms||[],r=ME.role,desk=DESK(),
-  off=(DS.officers||[]).filter(o=>o.status==='विनंती'&&o.role!=='hm'&&(ME.admin||r==='po'&&FIELDR.includes(o.role))).length,
-  cl=(DS.cmps||[]).filter(c=>c.st==='सादर'&&model().some(m=>m.s.c===c.sc)&&ayOf(((DS._av||DS.visits).find(v=>v.id===c.id)||{}).date||today())===AY).length;
- if(ME.admin||r==='po')add('अधिकारी खाते मंजुरी',off,'','data-go="off"','danger');
- add('पासवर्ड विनंत्या',(DS.pwr||[]).length,'','data-sv="assure"','danger');
- if(desk){add('मुख्याध्यापक खाते मंजुरी',H.filter(x=>x.acc.some(a=>a.status==='विनंती')).length,'शाळा','data-go="hms"','danger');
-  add('मुख्याध्यापक प्रत पडताळणी',keyN('hv'),'शाळा','data-key="hv"','danger');add('त्रुटी पूर्तता अहवाल पडताळणी',cl,'शाळा','data-cg="cl"','danger')}
- if(desk||r==='po')add('नोटीस आवश्यक ('+ESCT()+' किंवा जास्त वेळा सूचना)',escList(ESCT()).length,'त्रुटी','data-cg="es"','danger');
- add('मुदत संपलेल्या त्रुटी',odList().length,'','data-cg="od"','warn');
- if(desk)add('शाळा ओळखपत्र पडताळणी',keyN('pr'),'शाळा','data-key="pr"','warn');
- if(r==='beo_b'&&!ayPast()){add('या महिन्यात भेट बाकी',keyN('mo'),'शाळा','data-key="mo"','warn');add('मुख्याध्यापक माहिती सादर: पहिल्या भेटीत पडताळणी',H.filter(x=>x.st==='सादर').length,'शाळा','data-go="hms"','warn')}
- return [...L.filter(x=>x[0]==='danger'),...L.filter(x=>x[0]!=='danger')].map(x=>x[1])};
-/* अधिकारी: मुख्य पान. ASSURE च्या डॅशबोर्डचीच माहिती वापरते; वेगळी सर्व्हर विनंती नाही */
-const hub=()=>{DF.t='';DF.y='';ttl();$('#menu').hidden=true;$('#home').hidden=true;const M=model(),n=k=>sumOf(M,k);
- app.innerHTML=hubTop(`${esc(ROLE[ME.role]||ME.desig||'')}${ME.admin?', प्रणाली नियंत्रक':''}<br>शैक्षणिक वर्ष ${ayL(AY)}${ayPast()?' (फक्त पाहणे)':''} · ${dmy(today())}`)+svRows()+`<div id="mydr"></div>`+hubList(hubJobs())+
- `<h3 class="sec">ASSURE: थोडक्यात स्थिती</h3><div class="scroll"><table class="gr num"><thead><tr><th scope="col">${ME.role==='beo_b'?'बीट':'प्रकार'}</th><th scope="col">एकूण शाळा</th><th scope="col">तपासणी पूर्ण</th><th scope="col">तपासणी बाकी</th><th scope="col">बाकी त्रुटी</th></tr></thead><tbody>${(()=>{const f=ME.role==='beo_b'?m=>m.s.b||'–':m=>m.s.y,G=[...new Set(M.map(f))].sort((a,b)=>String(a).localeCompare(String(b),'mr')),tr=(l,A,b)=>`<tr${b?' class="tot"':''}><td>${b?'<b>':''}${esc(l)}${b?'</b>':''}</td><td>${A.length}</td><td>${A.filter(m=>m.ay).length}</td><td>${A.filter(m=>!m.ay).length}</td><td>${sumOf(A,leftOf)}</td></tr>`;return G.map(g=>tr(g,M.filter(m=>f(m)===g))).join('')+(G.length>1?tr('एकूण',M,1):'')})()}</tbody></table></div>
- ${inst?'<div class="acts"><button id="inst">मोबाइलवर इन्स्टॉल करा</button></div>':''}<p class="mut cp">${CP}</p>`;myDr()};
-/* मुख्याध्यापक: मुख्य पान */
-const hmHub=async()=>{view='hub';R=null;D={};remote=false;bars(false);ttl();
- const r0=await st.get('rec','hmrec'),r=r0&&r0.sc===ME.sc?r0:null,sm=r?hmSum(r.D):null;if(view!=='hub')return;
- const draw=(wait,err)=>{if(view!=='hub')return;const L=[],s=(HMS||{}).st||'',un=r&&((r.dsync||0)<r.upd||r.sub&&!r.subSent),I=(BOOT.items||[]).filter(t=>!(BOOT.ivals||{})[t.id]).length;
-  if(!ayPast()){if(s==='परत'&&!(r&&r.sub&&!r.subSent&&r.upd>(r.sent||0)))L.push(rowB('शाळेची माहिती दुरुस्तीसाठी परत आली','','data-sv="assure"','danger'));
-   else if(!(r&&r.sub)&&!['सादर','पडताळणी पूर्ण'].includes(s))L.push(rowB('शाळेची माहिती भरून सादर करणे',sm&&sm.tot?Math.round(sm.g*100/sm.tot)+'% पूर्ण':'','data-sv="assure"','warn'));
-   if(un)L.push(rowB('भरलेली माहिती कार्यालयात पाठवणे बाकी','','data-sv="assure"','warn'));
-   const v=CMP&&CMP.v;if(v&&CMP.st!=='सादर'){const it=(CMP.d||{}).it||{},K=Object.keys(v.f||{}).filter(k=>!(it[k]&&it[k].d&&it[k].d.st==='मान्य')),od=K.filter(k=>(v.due||{})[k]&&v.due[k]<today()).length;if(K.length)L.unshift(rowB('त्रुटी पूर्तता अहवाल'+(od?' (मुदत संपलेल्या '+od+')':''),K.length+' त्रुटी','data-cx="open"',od?'danger':'warn'))}
-   if(I)L.push(rowB('नवीन माहिती भरणे',I+' बाबी','data-hx="hitems"','warn'))}
-  const sc=(BOOT.schools||[]).find(z=>z.c===ME.sc)||{};
-  app.innerHTML=hubTop(`मुख्याध्यापक, ${esc(sc.n||ME.office||'')}<br>शैक्षणिक वर्ष ${ayL(AY)}${ayPast()?' (फक्त पाहणे)':''} · ${dmy(today())}`)+svRows()+(wait&&!L.length?'<h3 class="sec">आज माझ्याकडे प्रलंबित</h3><p role="status">माहिती येत आहे…</p>':hubList(L))+(err?'<p class="mut">नेटवर्क नाही. मोबाइलमधील मागील माहिती दाखवली आहे.</p>':'')+`${inst?'<div class="acts"><button id="inst">मोबाइलवर इन्स्टॉल करा</button></div>':''}<p class="mut cp">${CP}</p>`};
- const on=navigator.onLine!==false&&!ayPast();draw(on,navigator.onLine===false);scrollTo(0,0);if(!on)return;
- const [a,b]=await Promise.allSettled([api('hmLoad',{},45000),api('cmpLoad',{},45000)]);
- if(a.status==='fulfilled'){const v=a.value;HMS={st:v.st||'',at:v.at||'',why:v.why||'',ver:v.ver||null};LS.set('as-hms',JSON.stringify(HMS))}if(b.status==='fulfilled')CMP=b.value;
- if(!OFFICER_OK()&&view==='hub')return home();draw(false,a.status==='rejected')};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||b.dataset.sv!=='assure'||!atHub())return;if(ME.role==='hm')return hmHome();nav(root)});
+/* लॉगिननंतरचे पान: फक्त तीन विभाग. प्रलंबित कामे त्या त्या विभागात */
+const hubSub=()=>`<br>शैक्षणिक वर्ष ${ayL(AY)}${ayPast()?' (फक्त पाहणे)':''} · ${dmy(today())}`;
+const hub=()=>{DF.t='';DF.y='';ttl();$('#menu').hidden=true;$('#home').hidden=true;app.innerHTML=hubTop(`${esc(ROLE[ME.role]||ME.desig||'')}${ME.admin?', प्रणाली नियंत्रक':''}`+hubSub())+svRows()+`<p class="mut cp">${CP}</p>`};
+const hmHub=()=>{view='hub';R=null;D={};remote=false;bars(false);const sc=(BOOT.schools||[]).find(z=>z.c===ME.sc)||{};app.innerHTML=hubTop(`मुख्याध्यापक, ${esc(sc.n||ME.office||'')}`+hubSub())+svRows()+`<p class="mut cp">${CP}</p>`;scrollTo(0,0)};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||b.dataset.sv!=='assure'||!atHub())return;if(ME.role==='hm')return hmHome();if(DS)return nav(root);NAV=[hub,root];dash(1)});
 
 /* मोबाइलचे "मागे" बटण */
 let hist=false;const arm=()=>{if(!hist)try{history.pushState({a:1},'');hist=true}catch(e){}};
