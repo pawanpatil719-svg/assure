@@ -7512,6 +7512,8 @@ function ensureTab() {
  function stuIndex() {
   var idx = {};
   try { (APP_DATA.students || []).forEach(function(s) { idx[String(s.Student_ID).trim()] = s; }); } catch (e) {}
+  /* PO ने दिलेल्या अधिकाराने APO ला संघातील सर्व खेळाडू (दोन्ही प्रकारच्या शाळा) */
+  try { (FS.extra || []).forEach(function(s) { idx[String(s.Student_ID).trim()] = s; }); } catch (e) {}
   return idx;
  }
  // संच तयार करणे: प्रत्येक गट (विद्यार्थी वस्तू) + एकत्रित युनिक यादी
@@ -7683,6 +7685,14 @@ function ensureTab() {
     if (typeof hideLoader === 'function') hideLoader();
     if (res && res.success) FS.data = res; else alert((res && res.message) || 'त्रुटी!');
     render();
+    /* APO (PO च्या अधिकाराने): मंजूर संघातील सर्व खेळाडूंची माहिती वेगळी मागवणे */
+    if (res && res.success && /^APO/.test(String((typeof SESSION !== 'undefined' && SESSION && SESSION.role) || ''))) {
+     if (typeof showLoader === 'function') showLoader('सर्व शाळांच्या खेळाडूंची माहिती लोड होत आहे...');
+     google.script.run.withSuccessHandler(function(r2) {
+      if (typeof hideLoader === 'function') hideLoader();
+      if (r2 && r2.success) { FS.extra = r2.students || []; render(); } else alert((r2 && r2.message) || 'खेळाडूंची माहिती मिळाली नाही.');
+     }).withFailureHandler(function() { if (typeof hideLoader === 'function') hideLoader(); alert('खेळाडूंची माहिती मिळाली नाही. इंटरनेट तपासा.'); }).getSquadStudents();
+    }
    }).withFailureHandler(function() { if (typeof hideLoader === 'function') hideLoader(); alert('माहिती मिळाली नाही. इंटरनेट तपासा.'); }).getSquadState();
   },
   go: function(setKey, formId, mode) {

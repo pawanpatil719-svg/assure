@@ -1,5 +1,5 @@
 // SHAURYA service worker — प्रत्येक GitHub अपडेटमध्ये खालील नावातील क्रमांक वाढवा (shaurya-2, shaurya-3 ...)
-const CACHE = 'shaurya-5';
+const CACHE = 'shaurya-6';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
