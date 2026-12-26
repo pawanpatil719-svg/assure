@@ -1,10 +1,11 @@
 /* नेटवर्क नसताना ॲप उघडण्यासाठी */
-const C='assure-38',F=['./','index.html','config.js','form.js','app.js','logo.png','icon-192.png','icon-512.png','manifest.webmanifest','setu-logo.webp','setu-logo-s.webp','setu-192.png','v-assure.webp','v-shaurya.webp','v-swasthya.webp'];
+const C='assure-39',F=['./','index.html','config.js','form.js','app.js','logo.png','icon-192.png','icon-512.png','manifest.webmanifest','setu-logo.webp','setu-logo-s.webp','setu-192.png','v-assure.webp','v-shaurya.webp','v-swasthya.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^assure-/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
+  if(/\/shaurya\//.test(u.pathname))return; /* शौर्यची पाने शौर्यचे sw.js सांभाळते */
   if(u.origin===location.origin){
     if(/\.mjs$/.test(u.pathname)){e.respondWith(caches.open(C).then(async c=>{try{const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r}catch(x){return (await c.match(e.request))||Response.error()}}));return}
     /* आधी नेटवर्क (नवीन आवृत्तीसाठी), 4 सेकंदांत न मिळाल्यास जतन प्रत */

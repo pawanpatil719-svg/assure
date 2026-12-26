@@ -1264,14 +1264,14 @@ const ttl=()=>{const s=!OFFICER_OK()||atHub()||['acct','pw'].includes(view),t=s?
 const base=()=>INSP()?root:hub;
 /* पार्श्वभूमीत माहिती आल्यावर फक्त मुख्य पान ताजे करायचे; मुख्याध्यापक ASSURE मध्ये असल्यास हलवायचे नाही */
 const atHome=()=>view==='hub'||view==='home'&&!(OFFICER_OK()&&ME.role==='hm');
-const SVD=[['assure','ASSURE','प्रशासन व तपासणी',1],['shaurya','शौर्य','क्रीडा स्पर्धा',0],['swasthya','स्वास्थ्य ट्रॅक','आरोग्य व आहार',0]];
+const SVD=[['assure','ASSURE','प्रशासन व तपासणी',1],['shaurya','शौर्य','क्रीडा स्पर्धा',1],['swasthya','स्वास्थ्य ट्रॅक','आरोग्य व आहार',0]];
 const svRows=()=>`<h3 class="sec">विभाग निवडा</h3><div class="svl">${SVD.map(([k,n,t,on])=>{const x=`<img src="v-${k}.webp" alt="" width="52" height="52"><span class="svn"><b>${n}</b><small>${t}</small></span>`;return on?`<button type="button" class="svr" data-sv="${k}">${x}<span class="svo">उघडा ›</span></button>`:`<div class="svr off">${x}<span class="svs">लवकरच</span></div>`}).join('')}</div>`;
 const hubTop=sub=>`<div class="hubh"><img src="setu-logo.webp" alt="प्रगती सेतू" width="92" height="92"><div><h2>${esc(ME.role==='hm'?(ME.hmi||{}).n1||ME.name:ME.name)}</h2><p class="mut">${sub}</p></div></div>`;
 /* लॉगिननंतरचे पान: फक्त तीन विभाग. प्रलंबित कामे त्या त्या विभागात */
 const hubSub=()=>`<br>शैक्षणिक वर्ष ${ayL(AY)}${ayPast()?' (फक्त पाहणे)':''} · ${dmy(today())}`;
 const hub=()=>{DF.t='';DF.y='';ttl();$('#menu').hidden=true;$('#home').hidden=true;app.innerHTML=hubTop(`${esc(ROLE[ME.role]||ME.desig||'')}${ME.admin?', प्रणाली नियंत्रक':''}`+hubSub())+svRows()+`<p class="mut cp">${CP}</p>`};
 const hmHub=()=>{view='hub';R=null;D={};remote=false;bars(false);const sc=(BOOT.schools||[]).find(z=>z.c===ME.sc)||{};app.innerHTML=hubTop(`मुख्याध्यापक, ${esc(sc.n||ME.office||'')}`+hubSub())+svRows()+`<p class="mut cp">${CP}</p>`;scrollTo(0,0)};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||b.dataset.sv!=='assure'||!atHub())return;if(ME.role==='hm')return hmHome();if(DS)return nav(root);NAV=[hub,root];dash(1)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||!atHub())return;if(b.dataset.sv==='shaurya'){if(navigator.onLine===false)return say('शौर्य उघडण्यासाठी नेटवर्क आवश्यक आहे.');location.href='shaurya/';return}if(b.dataset.sv!=='assure')return;if(ME.role==='hm')return hmHome();if(DS)return nav(root);NAV=[hub,root];dash(1)});
 
 /* मोबाइलचे "मागे" बटण */
 let hist=false;const arm=()=>{if(!hist)try{history.pushState({a:1},'');hist=true}catch(e){}};
