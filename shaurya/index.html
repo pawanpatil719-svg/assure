@@ -471,6 +471,7 @@
         <span id="publicOnlinePill" class="status-pill pill-online">🟢 ऑनलाइन: 1</span>
         <span id="publicStatusPill" class="status-pill pill-open">🟢 नोंदणी सुरू (Open)</span>
         <button type="button" onclick="loadPublicWelcomeSummary(true)" class="btn btn-sm" style="background:#3730a3; color:#fff;">🔄 रिफ्रेश</button>
+        <a href="../" class="btn btn-sm" style="background:#fff; color:#1e1b4b; text-decoration:none;">⬅ प्रगती सेतू</a>
         <button type="button" onclick="openDedicatedLoginPage()" class="btn btn-amber" style="font-size:13px; padding:8px 16px; box-shadow:0 4px 12px rgba(245,158,11,0.4);">🔐 अधिकारी / शाळा लॉगिन (Login)</button>
       </div>
     </div>
@@ -675,6 +676,7 @@
         <span id="liveOnlineBadge" class="status-pill pill-online">🟢 ऑनलाइन: 1</span>
         <span id="regStatusBadge" class="status-pill pill-open"></span>
         <button onclick="refreshAllData()" class="btn btn-sm" style="background:#3730a3; color:#fff;">🔄 रिफ्रेश</button>
+        <a href="../" class="btn btn-sm" style="background:#fff; color:#1e1b4b; text-decoration:none;">⬅ प्रगती सेतू</a>
         <button onclick="logoutUser()" class="btn btn-sm btn-danger">बाहेर पडा</button>
       </div>
     </div>
@@ -1090,15 +1092,17 @@
 /* ===== SHAURYA सुरक्षा: google.script.run → टोकनसह एकच दरवाजा (api) ===== */
 (function () {
   try {
-    var PUBLIC = { loginUser: 1, submitPasswordResetRequest: 1, getPublicWelcomeSummary: 1, getLiveTournamentDashboardData: 1 };
+    var PUBLIC = { loginUser: 1, submitPasswordResetRequest: 1, getPublicWelcomeSummary: 1, getLiveTournamentDashboardData: 1, ssoLogin: 1, ssoPick: 1 };
     window.__SHS_TOKEN = '';
     var expiredBusy = false;
     function onResult(res) {
       if (res && typeof res === 'object') {
         if (res.token) window.__SHS_TOKEN = res.token;
+        if (res.dlg) window.__SHS_DLG = res.dlg;
         if (res.authExpired && !expiredBusy) {
           expiredBusy = true;
           window.__SHS_TOKEN = '';
+          if (window.__shsExpired && window.__shsExpired()) return;
           try { alert(res.message || 'सत्र संपले आहे. कृपया पुन्हा लॉगिन करा.'); } catch (e) {}
           setTimeout(function () { location.reload(); }, 50);
         }
@@ -1301,6 +1305,8 @@
   function isApoSubRole(role) {
     return role === 'APO_AIDED' || role === 'APO_GOVT';
   }
+  /* PO यांनी 'अधिकार वाटप' मधून या APO ला दिलेले काम */
+  function DLG_(k) { return !!(window.__SHS_DLG && window.__SHS_DLG[k]); }
   function isPoRole(role) {
     return role === 'PO' || role === 'APO';
   }
@@ -1742,7 +1748,7 @@
         locked: !printUnlocked
       });
     }
-    if (SESSION.role === 'Headmaster' || isPoRole(SESSION.role)) {
+    if (SESSION.role === 'Headmaster' || isPoRole(SESSION.role) || DLG_('users')) {
       tabs.push({ id: 'users', label: '🔑 युझर व पासवर्ड नियंत्रण' });
     }
     document.getElementById('navTabs').innerHTML = tabs.map(t =>
@@ -1808,7 +1814,7 @@
       renderDashboard();
       populateSchoolDropdowns();
       renderStudentTable();
-      if (SESSION.role === 'Headmaster' || isPoRole(SESSION.role)) renderUsersTab();
+      if (SESSION.role === 'Headmaster' || isPoRole(SESSION.role) || DLG_('users')) renderUsersTab();
       if (keepRegisterTab && SESSION.role === 'Sports_Teacher') switchTab('register');
       if (typeof window.refreshTournamentLiveDashboard === 'function') window.refreshTournamentLiveDashboard(true);
     }).getDashboardData(SESSION);
@@ -2084,9 +2090,9 @@
           ${reqCardsHtml}
         </div>`;
     }
-      if (isPo) {
-      const pendingPoBeats = BEATS_LIST.filter(b => beatRepMap[b] === 'Submitted_To_PO');
-      const pendingBeatCorrections = (APP_DATA.correctionRequests || []).filter(r =>
+      if (isPo || DLG_('reg')) {
+      const pendingPoBeats = !isPo ? [] : BEATS_LIST.filter(b => beatRepMap[b] === 'Submitted_To_PO');
+      const pendingBeatCorrections = !isPo ? [] : (APP_DATA.correctionRequests || []).filter(r =>
         String(r.Request_Type || '').trim() === 'BEAT_CORRECTION'
       );
       const poBeatAlertHtml = pendingPoBeats.length ? `
@@ -3691,7 +3697,7 @@ function doApprovalAction(studentId, action) {
         <td>${u.School_Name}</td>
         <td>${u.Beat}</td>
         <td>
-          ${(u.Quota_Lock_Status === 'Locked' || u.Quota_Lock_Status === 'Forwarded') && isPoRole(SESSION.role)
+          ${(u.Quota_Lock_Status === 'Locked' || u.Quota_Lock_Status === 'Forwarded') && (isPoRole(SESSION.role) || DLG_('users'))
             ? `<button onclick="apoUnlockSchool('${u.Primary_UDISE}')" class="btn btn-sm btn-amber">🔓 अनलॉक करा (${u.Quota_Lock_Status})</button>`
             : u.Quota_Lock_Status}
         </td>
@@ -4143,7 +4149,7 @@ window.build14ColEntrySummary = function(list, unitTitle) {
     var r = String(SESSION.role || '').trim();
     var u = String(SESSION.userId || '').trim().toUpperCase();
     if (u === 'TECH_HEAD' || r === 'Technical_Head') return 'TECH_HEAD';
-    if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) return 'PO';
+    if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('comp')) return 'PO';
     return r;
   }
   // १. वरच्या मेनूमध्ये PO आणि TECH_HEAD दोघांसाठी '🏆 स्पर्धा संचालन' टॅब जोडणे
@@ -7317,7 +7323,7 @@ function ensureTab() {
   if (typeof SESSION === 'undefined' || !SESSION) return '';
   var u = String(SESSION.userId || '').trim().toUpperCase(), r = String(SESSION.role || '').trim();
   if (u === 'TECH_HEAD' || r === 'Technical_Head') return 'TECH_HEAD';
-  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) return 'PO';
+  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('prize')) return 'PO';
   return '';
  }
  function medal(n) { return n === 1 ? '🥇 प्रथम' : (n === 2 ? '🥈 द्वितीय' : '🥉 तृतीय'); }
@@ -7491,7 +7497,7 @@ function ensureTab() {
   if (typeof SESSION === 'undefined' || !SESSION) return '';
   var u = String(SESSION.userId || '').trim().toUpperCase(), r = String(SESSION.role || '').trim();
   if (u === 'TECH_HEAD' || r === 'Technical_Head') return 'TECH_HEAD';
-  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) return 'PO';
+  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('prize')) return 'PO';
   return '';
  }
  function ageIdx(a) { var i = AGES.indexOf(a); return i < 0 ? 9 : i; }
@@ -7727,7 +7733,7 @@ function ensureTab() {
   if (typeof SESSION === 'undefined' || !SESSION) return '';
   var u = String(SESSION.userId || '').trim().toUpperCase(), r = String(SESSION.role || '').trim();
   if (u === 'TECH_HEAD' || r === 'Technical_Head') return 'TECH_HEAD';
-  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) return 'PO';
+  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('direct')) return 'PO';
   return '';
  }
  function schools() { try { return (APP_DATA.schools || []).slice(); } catch (e) { return []; } }
@@ -7862,7 +7868,7 @@ function ensureTab() {
   if (typeof SESSION === 'undefined' || !SESSION) return '';
   var u = String(SESSION.userId || '').trim().toUpperCase(), r = String(SESSION.role || '').trim();
   if (u === 'TECH_HEAD' || r === 'Technical_Head') return 'TECH_HEAD';
-  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) return 'PO';
+  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('dvx')) return 'PO';
   return '';
  }
  function render() {
@@ -7956,7 +7962,7 @@ function ensureTab() {
   if (typeof SESSION === 'undefined' || !SESSION) return { r: '' };
   var u = String(SESSION.userId || '').trim().toUpperCase(), r = String(SESSION.role || '').trim();
   if (u === 'TECH_HEAD' || r === 'Technical_Head') return { r: 'TECH_HEAD', id: SESSION.userId };
-  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) return { r: 'PO', id: SESSION.userId };
+  if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('cert')) return { r: 'PO', id: SESSION.userId };
   if (r === 'Sports_Teacher') return { r: 'TEACHER', id: SESSION.userId };
   if (r === 'Headmaster') return { r: 'HM', id: SESSION.userId };
   return { r: '' };
@@ -9097,7 +9103,7 @@ window.confirmEiStartMatchAndNotifyOs = function() { if (!window.eiPhotoReady_()
     if (u === 'TECH_HEAD' || r === 'Technical_Head' || g === 'TECH') {
       return { cat: 'TECH_HEAD', role: 'TECH_HEAD', userId: u };
     }
-    if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0) {
+    if (r === 'PO' || r === 'APO' || u.indexOf('PO_') === 0 || DLG_('comp')) {
       return { cat: 'PO', role: 'PO', userId: u };
     }
     return { cat: 'SCHOOL_USER', role: r, userId: u };
@@ -9524,6 +9530,124 @@ window.confirmEiStartMatchAndNotifyOs = function() { if (!window.eiPhotoReady_()
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
+})();
+</script>
+<script>
+/* ===== प्रगती सेतू: एकच लॉगिन, परत जाणे व अधिकार वाटप ===== */
+(function () {
+  var HOME = '../', HK = 'SHS_HANDOFF', VIA = 'SHS_VIA';
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function oldMode() { return /[?&]old=1\b/.test(location.search); }
+  /* लॉगिन बटण: प्रगती सेतूकडे. (?old=1 ने जुने लॉगिन पान; फक्त अडचणीच्या वेळी) */
+  var baseLogin = window.openDedicatedLoginPage;
+  window.openDedicatedLoginPage = function () { if (oldMode()) return baseLogin.apply(this, arguments); location.href = HOME + '#shaurya'; };
+  /* सत्र संपल्यास प्रगती सेतूमधून आपोआप पुन्हा प्रवेश */
+  window.__shsExpired = function () { if (ssGet(VIA) !== 'setu') return false; location.replace(HOME + '#shaurya'); return true; };
+  /* प्रगती सेतूमधून आलेल्यांना वेगळे ॲप इन्स्टॉल करण्याची सूचना नको */
+  function noInstall() { try { localStorage.setItem('SHAURYA_INSTALL_PROMPT_SHOWN', '1'); } catch (e) {} }
+  function fail(msg) { ssDel(VIA); try { hideLoader(); } catch (e) {} alert(msg || 'शौर्य उघडता आले नाही.'); location.replace(HOME); }
+  function enter(res) {
+    if (!res || !res.success) return fail(res && res.message);
+    if (res.choose) return choose(res);
+    ssSet(VIA, 'setu'); noInstall();
+    try { hideLoader(); } catch (e) {}
+    window.enterDashboard(res);
+  }
+  function choose(res) {
+    try { hideLoader(); } catch (e) {}
+    var d = document.createElement('div');
+    d.id = 'setuPick';
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'शाळा निवडा');
+    d.style.cssText = 'position:fixed; inset:0; background:#f1f5f9; z-index:9997; display:flex; align-items:center; justify-content:center; padding:16px;';
+    d.innerHTML = '<div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:20px; width:100%; max-width:440px;"><h3 style="margin:0 0 12px; font-size:17px; color:#1e1b4b;">कोणत्या शाळेचे काम करायचे आहे?</h3>' +
+      res.choose.map(function (c, i) { return '<button type="button" data-i="' + i + '" class="btn btn-secondary w-full" style="display:block; text-align:left; margin-bottom:8px; padding:12px; white-space:normal;"><strong>' + esc(c.label) + '</strong><br><span style="font-size:12px;">' + esc(c.sub) + '</span></button>'; }).join('') +
+      '<button type="button" data-x="1" class="btn btn-sm" style="margin-top:4px;">⬅ प्रगती सेतू</button></div>';
+    d.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.x) { location.replace(HOME); return; }
+      d.remove(); showLoader('शौर्य उघडत आहे...');
+      google.script.run.withSuccessHandler(enter).withFailureHandler(function () { fail('नेटवर्क अडचण. पुन्हा प्रयत्न करा.'); }).ssoPick(res.pick, res.choose[+b.dataset.i].id);
+    };
+    document.body.appendChild(d);
+    var f = d.querySelector('button'); if (f) f.focus();
+  }
+  /* बाहेर पडा: सर्व्हरवरील सत्र बंद करून प्रगती सेतूकडे */
+  var baseOut = window.logoutUser;
+  window.logoutUser = function () {
+    var via = ssGet(VIA), go = function () { if (via) location.href = HOME; };
+    ssDel(VIA);
+    try { if (window.__SHS_TOKEN) window.__shsPost({ action: 'call', fn: 'endSession', token: window.__SHS_TOKEN, args: [] }).then(go, go); else go(); } catch (e) { go(); }
+    window.__SHS_DLG = {};
+    return baseOut.apply(this, arguments);
+  };
+  /* ---------- PO: अधिकार वाटप ---------- */
+  var WHO = [['PO', 'फक्त PO'], ['AIDED', 'APO (अनुदानित)'], ['GOVT', 'APO (शासकीय)'], ['BOTH', 'दोन्ही APO']];
+  var OLD = [['ON', 'चालू'], ['OFF', 'बंद']];
+  function sel(id, L, v) { return '<select id="' + id + '" style="width:100%; min-width:150px; padding:8px; border:1px solid #94a3b8; border-radius:6px; font-size:13px; background:#fff; color:#0f172a;">' + L.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
+  function draw(r) {
+    var root = document.getElementById('setuRoot'); if (!root) return;
+    var td = 'padding:9px 10px; border:1px solid #cbd5e1; text-align:left; vertical-align:middle;';
+    root.innerHTML = '<div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; max-width:820px;">' +
+      '<h3 style="margin:0 0 6px; font-size:17px; color:#1e1b4b;">अधिकार वाटप</h3><p style="margin:0 0 12px; font-size:13px; color:#334155;">खालील कामे कोणी करायची ते निवडा. दिलेल्या कामाची नोंद APO यांच्या नावाने "Setu_Log" मध्ये राहते. विभागीय संघाची अंतिम निवड व हे पान कायम PO कडेच राहते.</p>' +
+      '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:13.5px;"><thead><tr><th scope="col" style="' + td + ' background:#e2e8f0;">काम</th><th scope="col" style="' + td + ' background:#e2e8f0;">कोण करेल</th></tr></thead><tbody>' +
+      r.jobs.map(function (j) { return '<tr><td style="' + td + '"><label for="sj_' + j.k + '">' + esc(j.label) + '</label></td><td style="' + td + '">' + sel('sj_' + j.k, WHO, j.who) + '</td></tr>'; }).join('') +
+      '<tr><td style="' + td + '"><label for="sj_old">शौर्यचे जुने वेगळे लॉगिन (PO, APO, EO, मुख्याध्यापक)</label></td><td style="' + td + '">' + sel('sj_old', OLD, r.oldLogin) + '</td></tr></tbody></table></div>' +
+      '<button type="button" id="sj_save" class="btn btn-success" style="margin-top:14px; padding:10px 20px;">जतन करा</button></div>';
+    document.getElementById('sj_save').onclick = function () {
+      var p = { jobs: {}, oldLogin: document.getElementById('sj_old').value };
+      r.jobs.forEach(function (j) { p.jobs[j.k] = document.getElementById('sj_' + j.k).value; });
+      if (p.oldLogin === 'OFF' && r.oldLogin === 'ON' && !confirm('जुने लॉगिन बंद केल्यावर PO, APO, EO व मुख्याध्यापक फक्त प्रगती सेतूमधूनच शौर्यमध्ये येऊ शकतील. बंद करायचे का?')) return;
+      showLoader('जतन करत आहे...');
+      google.script.run.withSuccessHandler(function (x) { hideLoader(); alert((x && x.message) || 'जतन झाले नाही.'); if (x && x.success) draw(x); }).withFailureHandler(function () { hideLoader(); alert('जतन झाले नाही. इंटरनेट तपासा.'); }).saveSetuAdmin(p, SESSION.userId);
+    };
+  }
+  function load() {
+    showLoader('माहिती येत आहे...');
+    google.script.run.withSuccessHandler(function (r) { hideLoader(); if (r && r.success) draw(r); else alert((r && r.message) || 'माहिती मिळाली नाही.'); }).withFailureHandler(function () { hideLoader(); alert('माहिती मिळाली नाही. इंटरनेट तपासा.'); }).getSetuAdmin();
+  }
+  function ensureTab() {
+    if (typeof SESSION === 'undefined' || !SESSION || SESSION.role !== 'PO') return;
+    var nav = document.getElementById('navTabs');
+    if (nav && !document.getElementById('btn_setu')) {
+      var b = document.createElement('button'); b.id = 'btn_setu'; b.className = 'nav-btn'; b.textContent = '🗂 अधिकार वाटप';
+      b.onclick = function () { window.switchTab('setu'); }; nav.appendChild(b);
+    }
+    var m = document.querySelector('main.container');
+    if (m && !document.getElementById('tab_setu')) { var s = document.createElement('section'); s.id = 'tab_setu'; s.className = 'tab-section hidden'; s.innerHTML = '<div id="setuRoot"></div>'; m.appendChild(s); }
+  }
+  var baseNav = window.renderNavTabs, baseTab = window.switchTab;
+  window.renderNavTabs = function () { var r = baseNav.apply(this, arguments); try { ensureTab(); } catch (e) {} return r; };
+  window.switchTab = function (id) { var r = baseTab.apply(this, arguments); if (id === 'setu') load(); return r; };
+  /* ---------- सुरुवात ---------- */
+  var h = null;
+  try { h = JSON.parse(ssGet(HK) || 'null'); } catch (e) {}
+  ssDel(HK);
+  if (h && Date.now() - h.at > 120000) h = null;
+  if (!h) { if (ssGet(VIA) === 'setu' && !oldMode()) { ssDel(VIA); location.replace(HOME + '#shaurya'); } return; }
+  try { showLoader('शौर्य उघडत आहे...'); } catch (e) {}
+  function start() {
+    if (h.t === 'ticket') { google.script.run.withSuccessHandler(enter).withFailureHandler(function () { fail('नेटवर्क अडचण. पुन्हा प्रयत्न करा.'); }).ssoLogin(h.v); return; }
+    var r = h.r; if (!r || !r.success) return fail();
+    window.__SHS_TOKEN = r.token || ''; window.__SHS_DLG = r.dlg || {};
+    ssSet(VIA, 'direct'); noInstall();
+    hideLoader();
+    if (r.requirePasswordSetup) {
+      PENDING_SETUP_USER = r;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dedicatedLoginView').classList.remove('hidden');
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('firstSetupBox').classList.remove('hidden');
+      document.getElementById('setupUserTitle').innerText = r.user.nameDesignation + ' (' + r.user.schoolName + ')';
+      return;
+    }
+    if (h.p) window.__t6AutoPwd = h.p; /* फक्त स्पर्धा-काळातील खाती: "लॉगिन कायम" पूर्वीप्रमाणे */
+    window.enterDashboard(r);
+    h = null;
+  }
+  if (document.readyState === 'complete') setTimeout(start, 450); else window.addEventListener('load', function () { setTimeout(start, 450); });
 })();
 </script>
 </body>
