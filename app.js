@@ -1275,9 +1275,12 @@ $('#menu').onclick=()=>{if(DS)drwOpen()};
 const SETU='प्रगती सेतू';
 /* वरची पट्टी: प्रगती सेतूची पाने की ASSURE विभाग */
 const atHub=()=>view==='hub'||view==='dash'&&NAV.length<2&&NAV[0]===hub;
-const ttl=()=>{const s=!OFFICER_OK()||atHub()||['acct','pw'].includes(view),t=s?SETU+' – एकात्मिक डिजिटल प्रणाली':BRAND,i=$('#hlogo');$('#ttl').textContent=t;document.title=s?SETU:BRAND;if(i){i.className=s?'sl':'';const u=s?(SUB?'../':'')+'setu-logo-s.webp':'logo.png';if(i.getAttribute('src')!==u)i.src=u}};
+const ttl=()=>{asPre();const s=!OFFICER_OK()||atHub()||['acct','pw'].includes(view),t=s?SETU+' – एकात्मिक डिजिटल प्रणाली':BRAND,i=$('#hlogo');$('#ttl').textContent=t;document.title=s?SETU:BRAND;if(i){i.className=s?'sl':'';const u=s?(SUB?'../':'')+'setu-logo-s.webp':'logo.png';if(i.getAttribute('src')!==u)i.src=u}};
 /* लॉगिननंतरचे पहिले पान: तपासणी अधिकारी थेट ASSURE मध्ये */
 const SUB=!!window.AS_SUB,toA=()=>{location.href='assure/'},toP=()=>{location.href='../'};const base=()=>SUB?root:INSP()?toA:hub;
+/* लॉगिननंतर ASSURE विभाग आपोआप मोबाइलमध्ये जतन (नेट नसताना पहिल्यांदाही उघडावा म्हणून) */
+let asDone=false;const asPre=()=>{if(SUB||asDone||!OFFICER_OK()||navigator.onLine===false||!('serviceWorker'in navigator))return;asDone=true;navigator.serviceWorker.register('assure/sw.js',{scope:'assure/'}).catch(()=>{asDone=false})};
+const asGo=async()=>{if(navigator.onLine===false&&window.caches&&!await caches.match('assure/index.html').catch(()=>1))return say('ASSURE अजून या मोबाइलमध्ये जतन झालेले नाही. नेट सुरू असताना एकदा उघडा.',7000);toA()};
 /* पार्श्वभूमीत माहिती आल्यावर फक्त मुख्य पान ताजे करायचे; मुख्याध्यापक ASSURE मध्ये असल्यास हलवायचे नाही */
 const atHome=()=>view==='hub'||view==='home'&&!(OFFICER_OK()&&ME.role==='hm');
 const SVD=[['assure','ASSURE','प्रशासन व तपासणी',1],['shaurya','शौर्य','क्रीडा स्पर्धा',1],['swasthya','स्वास्थ्य ट्रॅक','आरोग्य व आहार',0]];
@@ -1304,7 +1307,7 @@ const shLogin=async(uid,pw)=>{const u=await shUrl(),a=new AbortController,t=setT
 const shReset=async(uid,mob)=>{const u=await shUrl();let r;try{r=await(await fetch(u,{method:'POST',body:JSON.stringify({action:'call',fn:'submitPasswordResetRequest',args:[uid,mob]})})).json()}catch(e){throw Error(NET)}if(!r||!r.success)throw Error(r&&r.message||'विनंती गेली नाही.');return r.message};
 /* मोबाइलच्या "मागे" ने शौर्यमधून परत आल्यावर */
 addEventListener('pageshow',e=>{if(!e.persisted)return;shBusy=false;$('#msg').hidden=true;if(view==='reg')regUi(true)});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||!atHub())return;if(b.dataset.sv==='shaurya')return openSh();if(b.dataset.sv!=='assure')return;toA()});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||!atHub())return;if(b.dataset.sv==='shaurya')return openSh();if(b.dataset.sv!=='assure')return;asGo()});
 
 /* मोबाइलचे "मागे" बटण */
 let hist=false;const arm=()=>{if(!hist)try{history.pushState({a:1},'');hist=true}catch(e){}};
