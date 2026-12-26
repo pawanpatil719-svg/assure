@@ -130,7 +130,7 @@ const qUi=q=>{const m=qMode(q);if(m==='off')return '';const hq=(q.n?` data-q="${
 const LAST=STEPS.length;
 const stepState=i=>{const m=missing().filter(x=>x.step===i).length,e=errs().some(x=>x.step===i);return e?['चूक आहे',0]:m?[m+' बाकी',0]:['पूर्ण',1]};
 const drawSteps=()=>{$('#steps').innerHTML=[...STEPS.map(s=>s.t),D._hm?'तपासा व सादर करा':'तपासा व PDF'].map((t,i)=>{const s=i<LAST?stepState(i):null;return `<button data-s="${i}"${i<LAST&&stepEmp(i)?' hidden':''} class="${i===step?'on':''}"${i===step?' aria-current="step"':''}>${i+1}. ${esc(t)} ${s?`<small class="${s[1]?'ok':''}">${s[0]}</small>`:''}</button>`}).join('')};
-const bars=on=>{$('#menu').hidden=!((view==='dash'||view==='home')&&ME&&OFFICER_OK()&&!INSP()&&ME.role!=='hm');$('#acct').hidden=!(OFFICER_OK()&&view!=='form'&&view!=='acct');{const sv=!(on&&view==='form'&&R&&!remote&&!D._hm&&STEPS.length>1);$('#steps').hidden=sv;if(!sv){drawSteps();const o=$('#steps .on');o&&o.scrollIntoView({block:'nearest',inline:'center'})}}$('#nav').hidden=!on;document.body.dataset.v=view;$('#home').hidden=view==='hub'||view==='home'&&OFFICER_OK()&&INSP()||!ME;if(['dash','home','hub','acct','pw'].includes(view))ttl();window.ayBar&&ayBar()};
+const bars=on=>{$('#menu').hidden=!((view==='dash'||view==='home')&&ME&&OFFICER_OK()&&!INSP()&&ME.role!=='hm');$('#acct').hidden=!(OFFICER_OK()&&view!=='form'&&view!=='acct');{const sv=!(on&&view==='form'&&R&&!remote&&!D._hm&&STEPS.length>1);$('#steps').hidden=sv;if(!sv){drawSteps();const o=$('#steps .on');o&&o.scrollIntoView({block:'nearest',inline:'center'})}}$('#nav').hidden=!on;document.body.dataset.v=view;$('#home').hidden=!SUB&&(view==='hub'||view==='home'&&OFFICER_OK()&&INSP())||!ME;if(['dash','home','hub','acct','pw'].includes(view))ttl();window.ayBar&&ayBar()};
 const pendUi=()=>{const p=progress(PV.visits).at(-1);if(!p||!p.total)return '';const ids=[...p.left,...p.neu].filter(id=>FIELD[id.split('/')[0]]);return `<details class="row" open><summary class="bad">मागील भेटींतील बाकी त्रुटी: ${p.total}</summary>${ids.map(id=>{const i=flagInfo(id,p.eff[id]);return `<button class="jump" data-j="${i.step}|${i.k}">${i.n}. ${esc(i.l)}: <span class="bad">${esc(p.eff[id][0])}</span>${p.streak[id]>1?` (${p.streak[id]} भेटींपासून)`:''}${PV.cmp&&PV.cmp.it&&PV.cmp.it[id]?(PV.cmp.it[id].d&&PV.cmp.it[id].d.st==='मान्य'?' <span class="good">(पूर्तता मान्य – कार्यासन; प्रत्यक्ष खात्री करा)</span>':PV.cmp.it[id].st?' <span class="mut">(मुख्याध्यापक: '+esc(PV.cmp.it[id].st)+')</span>':''):''}</button>`}).join('')}</details>`};
 const go=(i,jump,keep)=>{if(R&&!remote&&R.st==='draft'&&i>step&&!D._hm){const b=firstBlock(i);if(b!=null){const m=missing().filter(x=>x.step===b&&x.f.y!=='photo'),e=errs().filter(x=>x.step===b);if(b===step)say('हा टप्पा आधी पूर्ण करा: '+(m.length+e.length)+' बाबी बाकी. माहिती नसल्यास "माहिती उपलब्ध नाही" निवडा.',7000);jump=jump||((e[0]||m[0])||{f:{}}).f.k;i=b}}
  if(R&&!remote&&R.st==='draft'&&D.fl===3&&!D._mode&&!D._re){step=0;view='form';bars(false);$('#home').hidden=false;$('#ttl').textContent=D.school;app.innerHTML=modeUi();scrollTo(0,0);return}
@@ -435,7 +435,7 @@ const root3=()=>{const M=model(),mo=today().slice(0,7),V=DS.visits.filter(v=>v.s
  <div class="dgrid">${dsec('1. या महिन्यात तपासणी झालेल्या शाळा',VM.length+' शाळा'+(VM.filter(v=>!VDONE(v)).length?' ('+VM.filter(v=>!VDONE(v)).length+' प्रत बाकी)':''),v1Box(VM,M,t1),1)+dsec('2. प्रलंबित कामे',keyN('hv')+keyN('sg')+rs+keyN('pr')+' कामे',t2)+dsec('3. मुख्य बाबीनिहाय (विभागनिहाय) त्रुटी',tot+' त्रुटी',t3)+dsec('4. बीटनिहाय स्थिती',[...new Set(modelAll().map(m=>m.s.b).filter(Boolean))].length+' बीट',beatTbl())+dsec('5. महिनानिहाय प्रगती',MK.length+' महिने',t5)+dsec('6. अधिकारीनिहाय भेटी',O.length+' अधिकारी',t6)+dsec('7. शाळांची स्थिती',M.length+' शाळा',t7)}</div>`;filtOn();myDr();hmDr()};
 const myDr=async()=>{if(!ME||ME.role==='po')return;let n=(await st.all('rec')).filter(r=>!r.kind&&(!r.uid||r.uid===ME.id)).filter(r=>r.st==='draft'&&!r.moved||r.st==='done'&&(!r.sent||r.meta&&r.meta.hmN&&!r.hmDone)).length,m=0;try{const L=await api('drafts',{},20000),loc=new Set((await st.all('rec')).map(r=>r.id));m=L.filter(d=>!loc.has(d.id)||d.re||d.hmRet).length}catch(e){}const e=$('#mydr');if(!e||!(n+m))return;e.innerHTML=`<div class="warnbox" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>माझे तपासणी काम:</b> ${n?n+' भेटी या मोबाइलवर अपूर्ण / प्रत बाकी':''}${n&&m?'; ':''}${m?m+' भेटी कार्यालयात (दुरुस्तीसाठी परत / दुसऱ्या मोबाइलवरील)':''}</span><button class="main" data-go="local">माझ्या भेटी उघडा</button></div>`};
 const home=async loc=>{if(R&&!remote&&view!=='prof')await save(1);camClose();R=null;D={};remote=false;view='home';LS.set('as-open',null);ttl();bars(false);
- if(!API){app.innerHTML='<h2>सर्व्हरची लिंक भरलेली नाही</h2><p>config.js फाइलमध्ये Google Web app ची लिंक टाका.</p>';return}if(!ME||ME.out)return location.hash==='#login'?regUi(true):welUi();if(ME.status!=='मंजूर')return waitUi();if(ME.first)return pwUi(true);if(ME.role==='hm')return hmHub();
+ if(!API){app.innerHTML='<h2>सर्व्हरची लिंक भरलेली नाही</h2><p>config.js फाइलमध्ये Google Web app ची लिंक टाका.</p>';return}if(!ME||ME.out)return SUB?toP():location.hash==='#login'?regUi(true):welUi();if(ME.status!=='मंजूर')return waitUi();if(ME.first)return pwUi(true);if(!SUB&&INSP())return toA();if(ME.role==='hm')return SUB?hmHome():hmHub();
  if(!INSP()&&loc!==true&&!(await st.all('rec')).some(r=>r.st==='draft'&&!r.moved&&!r.kind&&(!r.uid||r.uid===ME.id)))return dash();
  await junk();const L=(await st.all('rec')).filter(r=>!r.kind&&(!r.uid||r.uid===ME.id)).sort((a,b)=>b.upd-a.upd);if(view!=='home')return;const desk=!INSP();
  app.innerHTML=`<div class="hero"><img src="logo.png" alt="आदिवासी विकास विभाग, महाराष्ट्र शासन"><div><h2>${esc(ME.name)}</h2><p class="mut">${esc(ME.desig)}<br>${ROLE[ME.role]||''}${ME.admin?', प्रणाली नियंत्रक':''}</p></div></div>${SET.status?`<p class="band">${esc(SET.status)}</p>`:''}
@@ -1267,7 +1267,7 @@ setTimeout(()=>{if(!ME||!ME.token||navigator.onLine===false||!window.caches)retu
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)};
 $('#prev').onclick=()=>go(Math.max(0,step-1));
 $('#next').onclick=()=>{const e=errs().filter(x=>x.step===step);if(e.length){say(e[0].t);const z=app.querySelector(`[data-f="${e[0].f.k}"] .err`);z&&z.scrollIntoView({block:'center'});return}go(Math.min(LAST,step+1))};
-$('#home').onclick=async()=>{if(OFFICER_OK()&&!INSP()&&ME.role!=='hm'){if(R&&!remote&&view==='form')await save(1);camClose();D={};return dash()}home()};
+$('#home').onclick=async()=>{if(SUB&&(view==='dash'&&NAV.length<2||view==='home'||view==='hub'))return toP();if(OFFICER_OK()&&!INSP()&&ME.role!=='hm'){if(R&&!remote&&view==='form')await save(1);camClose();D={};return dash()}home()};
 $('#acct').onclick=()=>acctUi();
 const acctUi=async()=>{if(R&&!remote&&view==='form')await save(1);camClose();R=null;view='acct';bars(false);$('#home').hidden=false;ttl();app.innerHTML=`<h2>खाते</h2><p><b>${esc(ME.name||'')}</b><br><span class="mut">${esc(ME.desig||'')}${ME.office?', '+esc(ME.office):''}<br>User ID: ${esc(ME.uid||ME.mobile||'')}. ${ROLE[ME.role]||''}${ME.admin?', प्रणाली नियंत्रक':''}</span></p><div class="menu">${rowB('माझी माहिती','','data-me="1"')+rowB('पासवर्ड बदला','','data-pw="1"')+rowB('बाहेर पडा','','data-out="1"')}</div>`;scrollTo(0,0)};
 $('#menu').onclick=()=>{if(DS)drwOpen()};
@@ -1275,9 +1275,9 @@ $('#menu').onclick=()=>{if(DS)drwOpen()};
 const SETU='प्रगती सेतू';
 /* वरची पट्टी: प्रगती सेतूची पाने की ASSURE विभाग */
 const atHub=()=>view==='hub'||view==='dash'&&NAV.length<2&&NAV[0]===hub;
-const ttl=()=>{const s=!OFFICER_OK()||atHub()||['acct','pw'].includes(view),t=s?SETU+' – एकात्मिक डिजिटल प्रणाली':BRAND,i=$('#hlogo');$('#ttl').textContent=t;document.title=s?SETU:BRAND;if(i){i.className=s?'sl':'';const u=s?'setu-logo-s.webp':'logo.png';if(i.getAttribute('src')!==u)i.src=u}};
+const ttl=()=>{const s=!OFFICER_OK()||atHub()||['acct','pw'].includes(view),t=s?SETU+' – एकात्मिक डिजिटल प्रणाली':BRAND,i=$('#hlogo');$('#ttl').textContent=t;document.title=s?SETU:BRAND;if(i){i.className=s?'sl':'';const u=s?(SUB?'../':'')+'setu-logo-s.webp':'logo.png';if(i.getAttribute('src')!==u)i.src=u}};
 /* लॉगिननंतरचे पहिले पान: तपासणी अधिकारी थेट ASSURE मध्ये */
-const base=()=>INSP()?root:hub;
+const SUB=!!window.AS_SUB,toA=()=>{location.href='assure/'},toP=()=>{location.href='../'};const base=()=>SUB?root:INSP()?toA:hub;
 /* पार्श्वभूमीत माहिती आल्यावर फक्त मुख्य पान ताजे करायचे; मुख्याध्यापक ASSURE मध्ये असल्यास हलवायचे नाही */
 const atHome=()=>view==='hub'||view==='home'&&!(OFFICER_OK()&&ME.role==='hm');
 const SVD=[['assure','ASSURE','प्रशासन व तपासणी',1],['shaurya','शौर्य','क्रीडा स्पर्धा',1],['swasthya','स्वास्थ्य ट्रॅक','आरोग्य व आहार',0]];
@@ -1291,25 +1291,25 @@ const hmHub=()=>{view='hub';R=null;D={};remote=false;bars(false);const sc=(BOOT.
 /* #shaurya: शौर्यने परत पाठवल्यास लॉगिन असल्यास आपोआप उघडायचे, नसल्यास आधी लॉगिन */
 let GO=location.hash==='#shaurya',shBusy=false;if(GO)history.replaceState(null,'',location.pathname+location.search);
 /* sessionStorage मधून चिठ्ठी; पत्त्यात (URL) काहीही जात नाही, शौर्यचे पान वाचताच पुसते */
-const shGo=o=>{try{sessionStorage.setItem('SHS_HANDOFF',JSON.stringify({at:Date.now(),...o}))}catch(e){}location.href='shaurya/'};
+const shGo=o=>{try{sessionStorage.setItem('SHS_HANDOFF',JSON.stringify({at:Date.now(),...o}))}catch(e){}location.href=(SUB?'../':'')+'shaurya/'};
 const openSh=async()=>{if(shBusy)return;if(navigator.onLine===false)return say('शौर्य उघडण्यासाठी नेटवर्क आवश्यक आहे.');shBusy=true;say('शौर्य उघडत आहे…',20000);
- try{const r=await api('ssoTicket',{},30000);shGo({t:'ticket',v:r.t})}catch(e){if(/अनोळखी विनंती/.test(e.message)){location.href='shaurya/';return}if(e.code==='AUTH'){GO=true;say(e.message);home();return}say(e.message,7000)}finally{setTimeout(()=>shBusy=false,1500)}};
+ try{const r=await api('ssoTicket',{},30000);shGo({t:'ticket',v:r.t})}catch(e){if(/अनोळखी विनंती/.test(e.message)){location.href=(SUB?'../':'')+'shaurya/';return}if(e.code==='AUTH'){GO=true;say(e.message);home();return}say(e.message,7000)}finally{setTimeout(()=>shBusy=false,1500)}};
 /* मुख्य पान आल्यावर प्रलंबित "शौर्य उघडा" */
 const goSh=()=>{if(!GO||!OFFICER_OK())return;GO=false;openSh()};
 /* शौर्यची खाती (ST_…, TECH_HEAD, …_EI, …_OS): त्यांच्या User ID मध्ये "_" असतो; ASSURE च्या मध्ये कधीच नसतो */
 const isShId=u=>/^[A-Za-z0-9]+_[A-Za-z0-9_]+$/.test(u);
-const shUrl=()=>window.SHAURYA_API_URL?Promise.resolve(window.SHAURYA_API_URL):new Promise((ok,no)=>{const s=document.createElement('script');s.src='shaurya/config.js';s.onload=()=>window.SHAURYA_API_URL?ok(window.SHAURYA_API_URL):no(Error('शौर्य सर्व्हरचा पत्ता मिळाला नाही.'));s.onerror=()=>{s.remove();no(Error(NET))};document.head.appendChild(s)});
+const shUrl=()=>window.SHAURYA_API_URL?Promise.resolve(window.SHAURYA_API_URL):new Promise((ok,no)=>{const s=document.createElement('script');s.src=(SUB?'../':'')+'shaurya/config.js';s.onload=()=>window.SHAURYA_API_URL?ok(window.SHAURYA_API_URL):no(Error('शौर्य सर्व्हरचा पत्ता मिळाला नाही.'));s.onerror=()=>{s.remove();no(Error(NET))};document.head.appendChild(s)});
 const shLogin=async(uid,pw)=>{const u=await shUrl(),a=new AbortController,t=setTimeout(()=>a.abort(),90000);let r;try{r=await(await fetch(u,{method:'POST',body:JSON.stringify({action:'call',fn:'loginUser',args:[uid,pw]}),signal:a.signal})).json()}catch(e){throw Error(NET)}finally{clearTimeout(t)}
  if(!r||!r.success)throw Error(r&&r.message||'लॉगिन झाले नाही.');shGo({t:'login',r,...(/^(TECH_HEAD|GRIEVANCE_HEAD)$|_(EI|OS)$/i.test(uid)&&!r.requirePasswordSetup?{p:pw}:{})})};
 const shReset=async(uid,mob)=>{const u=await shUrl();let r;try{r=await(await fetch(u,{method:'POST',body:JSON.stringify({action:'call',fn:'submitPasswordResetRequest',args:[uid,mob]})})).json()}catch(e){throw Error(NET)}if(!r||!r.success)throw Error(r&&r.message||'विनंती गेली नाही.');return r.message};
 /* मोबाइलच्या "मागे" ने शौर्यमधून परत आल्यावर */
 addEventListener('pageshow',e=>{if(!e.persisted)return;shBusy=false;$('#msg').hidden=true;if(view==='reg')regUi(true)});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||!atHub())return;if(b.dataset.sv==='shaurya')return openSh();if(b.dataset.sv!=='assure')return;if(ME.role==='hm')return hmHome();if(DS)return nav(root);NAV=[hub,root];dash(1)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b||!atHub())return;if(b.dataset.sv==='shaurya')return openSh();if(b.dataset.sv!=='assure')return;toA()});
 
 /* मोबाइलचे "मागे" बटण */
 let hist=false;const arm=()=>{if(!hist)try{history.pushState({a:1},'');hist=true}catch(e){}};
 document.addEventListener('click',arm,true);
 addEventListener('popstate',()=>{hist=false;if(cam)camClose();else if($('#dlg').open)$('#dlg').close();else if(view==='form'){step?go(step-1):home()}else if(view==='prof'||view==='pdf'&&remote||view==='dash'&&NAV.length>1)back();else if((view!=='home'||ME&&ME.role==='hm')&&!atHub()&&OFFICER_OK())home();else return say('बाहेर पडण्यासाठी पुन्हा मागे दाबा.');arm()});
 (async()=>{idb=await openDb();setup();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- const id=LS.get('as-open');if(id&&OFFICER_OK()){const r=await open_(id);if(r&&r.st==='draft'){gpsOn();go(r.step||0);sync();return}}
+ const id=LS.get('as-open');if(id&&OFFICER_OK()&&!SUB)return toA();if(id&&OFFICER_OK()){const r=await open_(id);if(r&&r.st==='draft'){gpsOn();go(r.step||0);sync();return}}
  await home();if(GO&&(!ME||ME.out))regUi(true);if(ME&&API&&!ME.out){try{await boot();if(atHome()||view==='wait')await home()}catch(e){if(e.code==='AUTH'&&(view==='home'||view==='hub'))home()}sync()}})();
