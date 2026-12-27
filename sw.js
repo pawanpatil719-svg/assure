@@ -1,6 +1,6 @@
 /* प्रगती सेतू */
 /* आधी जतन प्रत (लगेच उघडते); नवीन आवृत्ती पार्श्वभूमीत पूर्ण आल्यावरच बदलते. प्रत्येक अपडेटमध्ये C बदलणे आवश्यक. */
-const C='assure-48',F=['./','index.html','config.js','form.js','app.js','logo.png','icon-192.png','icon-512.png','manifest.webmanifest','setu-192.png'],CK=['app.js','index.html'],LIVE=/\/config\.js$/;
+const C='assure-49',F=['./','index.html','config.js','form.js','app.js','logo.png','icon-192.png','icon-512.png','manifest.webmanifest','setu-192.png'],CK=['app.js','index.html'],LIVE=/\/config\.js$/;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C),L=await Promise.all(F.map(async u=>{const r=await fetch(new Request(u,{cache:'reload'}));if(!r.ok)throw Error(u);if(CK.includes(u)&&!(await r.clone().text()).includes(C))throw Error('जुनी प्रत: '+u);return [u,r]}));for(const[u,r]of L)await c.put(u,r);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^assure-/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
