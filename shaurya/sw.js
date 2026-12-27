@@ -1,24 +1,13 @@
-// SHAURYA service worker — प्रत्येक GitHub अपडेटमध्ये खालील नावातील क्रमांक वाढवा (shaurya-2, shaurya-3 ...)
-const CACHE = 'shaurya-7';
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
-self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
-});
-self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return /^shaurya-/.test(k) && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
-});
-self.addEventListener('fetch', function (e) {
-  var req = e.request;
-  if (req.method !== 'GET') return;
-  var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // सर्व्हर विनंत्या कधीही cache नाहीत
-  e.respondWith(
-    fetch(req).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      return res;
-    }).catch(function () { return caches.match(req).then(function (r) { return r || caches.match('index.html'); }); })
-  );
+/* शौर्य */
+/* आधी जतन प्रत (लगेच उघडते); नवीन आवृत्ती पार्श्वभूमीत पूर्ण आल्यावरच बदलते. प्रत्येक अपडेटमध्ये C बदलणे आवश्यक. */
+const C='shaurya-8',F=['./','index.html','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'],CK=[],LIVE=/\/config\.js$/;
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C),L=await Promise.all(F.map(async u=>{const r=await fetch(new Request(u,{cache:'reload'}));if(!r.ok)throw Error(u);if(CK.includes(u)&&!(await r.clone().text()).includes(C))throw Error('जुनी प्रत: '+u);return [u,r]}));for(const[u,r]of L)await c.put(u,r);await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^shaurya-/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||q.headers.has('range'))return;
+  
+  if(u.origin===location.origin)e.respondWith((async()=>{const c=await caches.open(C),m=await c.match(q,{ignoreSearch:true}),net=async()=>{const r=await fetch(q.mode==='navigate'?q.url:q,LIVE.test(u.pathname)?{cache:'no-cache'}:{});if(r.ok)await c.put(q.url.split('?')[0],r.clone());return r};
+    if(m){if(LIVE.test(u.pathname))e.waitUntil(net().catch(()=>{}));return m}
+    try{return await net()}catch(x){return (q.mode==='navigate'&&await c.match('index.html'))||Response.error()}})());
+  else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(caches.open(C).then(async c=>{const m=await c.match(q);if(m)return m;const r=await fetch(q);c.put(q,r.clone());return r}));
 });
