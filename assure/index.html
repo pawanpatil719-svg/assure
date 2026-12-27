@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <title>ASSURE – आश्रमशाळा तपासणी प्रणाली</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b2f57">
+<meta name="theme-color" content="#0b3a6e">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../setu-192.png">
 <link rel="apple-touch-icon" href="../setu-192.png">
+<link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111a24);--card:light-dark(#fff,#172330);--soft:light-dark(#eef2f7,#1e2c3b);--ink:light-dark(#17212b,#eaf0f6);--mut:light-dark(#53616f,#a9b7c5);--line:light-dark(#c9d3dd,#38495a);--red:light-dark(#0b2f57,#235a94);--act:light-dark(#0b4f8a,#8cc0f2);--bad:light-dark(#a1192b,#ff97a3);--ok:light-dark(#1d6336,#86d8a3)}
@@ -233,7 +234,40 @@ header img.sl{width:46px;height:46px;padding:0;background:none;border-radius:50%
 .lem.ls{width:132px;height:132px;padding:0;background:none;box-shadow:none}
 body[data-v=hub] main.wrap,body[data-v=hub] header .wrap{max-width:1180px}
 @media(max-width:480px){.hubh img{width:72px;height:72px}.whst img{width:100px;height:100px}.whst{gap:12px}.lem.ls{width:104px;height:104px}}
-#ays{background:#fff;color:#12305c;border-color:#fff;font-weight:700}#ays.old{background:#ffe08a;border-color:#ffe08a;color:#3d2c00}</style>
+#ays{background:#fff;color:#12305c;border-color:#fff;font-weight:700}#ays.old{background:#ffe08a;border-color:#ffe08a;color:#3d2c00}#dlg textarea,#dlg select{width:100%}#dlg{max-height:92vh;overflow:auto}
+#dlg textarea,#dlg select{width:100%}#dlg{max-height:92vh;overflow:auto}
+#dlg textarea,#dlg select{width:100%}#dlg{max-height:92vh;overflow:auto}
+@media print{body{font-family:PrintDev,Mukta,sans-serif}}
+</style>
+<style id="theme">
+@media screen{
+body{font-family:PrintDev,"Noto Sans Devanagari",Mukta,"Nirmala UI",sans-serif;font-size:16px;line-height:1.5}
+header{background:linear-gradient(135deg,#082342,#0b3a6e 58%,#0e4482);}
+button,input:not([type=checkbox],[type=radio],[type=range]),select,textarea{border-radius:8px}
+button.main{border-radius:8px}.kpi.kg6 button.kv,article.v,.svl,.wsc,.okbox,.warnbox{border-radius:12px}
+h2{font-size:23px;line-height:1.35}h3{font-size:17px}
+.wsh h2,.wsc b{color:light-dark(#0b3a6e,#8cc0f2)}
+}
+/* मोबाइल: मोठे टॅप, आखूड हेडर, एक रकाना */
+@media screen and (max-width:640px){
+input:not([type=checkbox],[type=radio],[type=range],[type=file]),select{min-height:48px;font-size:16px}button{min-height:46px}
+header .wrap{gap:8px;min-height:0;padding-block:8px;row-gap:8px}header .wrap::after{display:none}
+header h1{flex:1 1 calc(100% - 116px);font-size:16.5px;line-height:1.35}header h1 small{font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ttl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .wrap:has(#ays[hidden]):has(#menu[hidden]) h1{flex-basis:calc(100% - 190px)}#hlogo{width:44px;height:44px}header .wrap>button{min-height:40px;padding:4px 12px;font-size:14px}#ays{order:0;margin:0 auto 0 0;min-height:40px;font-size:13.5px;padding:4px 8px;width:auto;flex:0 1 auto;max-width:190px}
+#menu{order:1}header .wrap>:is(#thm,#ays,#acct,#home){order:2}#ays{order:2!important}
+}
+/* संगणक: रुंद, सघन, अनेक रकाने */
+@media screen and (min-width:1024px){
+body{font-size:14.5px;line-height:1.45}
+body[data-v=hub] main.wrap,body[data-v=dash] main.wrap,body[data-v=home] main.wrap,body[data-v=hub] header .wrap,body[data-v=dash] header .wrap,body[data-v=home] header .wrap{max-width:1280px}
+header .wrap{min-height:56px}header h1{font-size:18px}header small{font-size:12px}
+button{min-height:40px;padding:6px 16px}input:not([type=checkbox],[type=radio],[type=range]),select{min-height:40px;font-size:14.5px}
+h2{font-size:21px}h3{font-size:16px}
+main.wrap:has(>.wel,.wh){max-width:1180px}body:has(.wh) header .wrap{max-width:1180px}
+.svl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border:0;background:none;overflow:visible}.svr,.svr:last-child{border:1px solid var(--line);border-radius:14px;padding:18px;min-height:96px;box-shadow:0 1px 3px rgba(16,40,70,.06)}button.svr:hover{border-color:var(--act)}.svr img{width:64px;height:64px}
+.kpi.kg6{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.kpi .kv-v{font-size:26px}.kpi .kv-l{font-size:13px}.kv-i{width:32px;height:32px}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap"><img id="hlogo" class="sl" src="logo.png" alt=""><h1><small>एकात्मिक आदिवासी विकास प्रकल्प, यावल<span class="hsx"> · आदिवासी विकास विभाग, महाराष्ट्र शासन</span></small><span id="ttl">प्रगती सेतू – एकात्मिक डिजिटल प्रणाली</span></h1><button id="thm" type="button" aria-label="डार्क मोड" title="डार्क मोड">☾</button><select id="ays" hidden aria-label="शैक्षणिक वर्ष"></select><button id="acct" hidden aria-label="खाते: माझी माहिती, पासवर्ड, बाहेर पडा">खाते</button><button id="home" hidden aria-label="मुख्य पान">मुख्य</button><button id="menu" hidden aria-label="मुख्य मुद्द्यांचा मेनू">☰</button></div></header>
@@ -245,6 +279,7 @@ body[data-v=hub] main.wrap,body[data-v=hub] header .wrap{max-width:1180px}
 <div id="msg" role="status" hidden></div>
 <script src="../config.js"></script>
 <script src="form.js"></script>
+<script src="lh.js"></script>
 <script>window.AS_SUB=1</script><script src="app.js"></script>
 </body>
 </html>
