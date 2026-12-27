@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="SHAURYA">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#1e1b4b">
+  <meta name="theme-color" content="#7a1220">
+  <link rel="stylesheet" href="../assure/font.css">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -417,6 +418,31 @@
 }
 </style>
   <style id="dynamicPageOrientationStyle">@page { size: 297mm 210mm landscape; margin: 6mm 6mm 10mm 6mm; }</style>
+<style id="theme">
+/* फक्त स्क्रीनसाठी: छपाई, ओळखपत्र व प्रमाणपत्रावर परिणाम नाही */
+@media screen{
+body{font-family:PrintDev,"Noto Sans Devanagari","Segoe UI",sans-serif}button,input,select,textarea{font-family:inherit}main.container{padding-top:16px}
+header.top-bar{background:linear-gradient(135deg,#7a1220,#a81c2b 60%,#b8431f)}
+header.top-bar::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#e8892b 0 33.33%,#fff 33.33% 66.66%,#2e8b57 66.66%)}
+.welcome-hero,.login-header,.install-modal-top{background:linear-gradient(135deg,#7a1220,#a81c2b 60%,#b8431f)!important}
+#userBanner,.login-header p{color:#ffe4e0!important}
+nav.tab-bar{background:#6d101c;border-top:1px solid #ffffff33}.nav-btn{color:#ffe9e6}.nav-btn:hover{background:#ffffff26}.nav-btn.active{background:#f8b64c;color:#3b0a10}
+.btn-primary,.btn-primary:hover:not(:disabled){background:#a81c2b}.btn-primary:hover:not(:disabled){background:#7a1220}
+.btn-amber{background:#b45309}.btn-amber:hover:not(:disabled){background:#92400e}
+.btn-danger,.btn-danger:hover:not(:disabled){background:#fff;color:#a1192b;box-shadow:inset 0 0 0 1.5px #a1192b}.btn-danger:hover:not(:disabled){background:#fdecee}
+.stat-card{border-left-color:#a81c2b}.wiz-pill.active{background:#a81c2b}.beat-tile:hover,.beat-tile.selected{border-color:#a81c2b;background:#fff5f4}.spinner{border-color:#a81c2b;border-top-color:transparent}.donut-hole{color:#7a1220}
+#appView [style*="color:#1e1b4b"],#appView [style*="color: #1e1b4b"],#loginView [style*="color:#1e1b4b"]{color:#7a1220!important}
+#appView [style*="background:#1e1b4b"],#appView [style*="background:#312e81"],#appView [style*="background:#3730a3"],#loginView [style*="background:#1e1b4b"]{background:#7a1220!important}
+}
+/* मोबाइल: मोठे टॅप, टॅब एका ओळीत सरकवता येतात */
+@media screen and (max-width:768px){
+body{font-size:16px}button,.btn,select,input:not([type=checkbox],[type=radio],[type=range]){min-height:44px;font-size:15px}
+.nav-tabs-wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav-btn{flex:none;min-height:40px;font-size:14px}
+header.top-bar .header-inner{padding:8px 12px;gap:8px}header.top-bar .btn-sm{min-height:38px;padding:7px 10px;font-size:13px;display:inline-flex;align-items:center}header.top-bar .status-pill{font-size:11px;padding:4px 9px}#statsCards{grid-template-columns:repeat(2,minmax(0,1fr))}#statsCards .stat-card{padding:11px 12px}.stat-card .lbl{font-size:13px}.wiz-pill{font-size:12.5px}
+}
+/* संगणक: रुंद व सघन */
+@media screen and (min-width:1024px){.container{max-width:1320px}.header-inner{padding:9px 16px}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.nav-btn{font-size:13px;min-height:36px}.btn{font-size:13.5px}.btn-sm{font-size:12.5px}}
+</style>
 </head>
 <body>
 <div id="loader" class="hidden">
