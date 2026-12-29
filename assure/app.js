@@ -1,5 +1,5 @@
 'use strict';
-const APPV='asx-18';
+const APPV='asx-19';
 /* ASSURE - मोबाइल ॲप */
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
