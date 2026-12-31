@@ -5236,6 +5236,8 @@ window.build14ColEntrySummary = function(list, unitTitle) {
     };
     renderFieldLiveOpsScreen();
   };
+  /* सामन्यांचे फोटो Drive मध्ये Restricted: सर्व्हरमार्फत दाखवणे */
+  window.mPic_ = function(u) { return String(u || '').indexOf('http') === 0 ? window.getDriveThumbUrl(u, 800) : u; };
   window.findTeamPhotoUrl_ = function(sport, ageGroup, gender, team) {
  var lm = (LIVE_STATE && LIVE_STATE.liveMatches) || {};
  var found = '';
@@ -5307,7 +5309,7 @@ window.build14ColEntrySummary = function(list, unitTitle) {
               '<strong style="color:#1e1b4b;">संघ अ: ' + draft.teamA + '</strong>' +
               '<button type="button" onclick="window.startLiveCameraFor(\'A\')" class="btn btn-sm btn-primary">📷 संघ अ Live Photo</button>' +
             '</div>' +
-            (draft.photoA ? '<img src="' + draft.photoA + '" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1.5px solid #10b981;">' : '<div style="font-size:11px; color:#b45309; margin-bottom:6px;">⚠️ पहिल्या सामन्यावेळी संघाचा Live Photo घेणे आवश्यक.</div>') +
+            (draft.photoA ? '<img src="' + window.mPic_(draft.photoA) + '" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1.5px solid #10b981;">' : '<div style="font-size:11px; color:#b45309; margin-bottom:6px;">⚠️ पहिल्या सामन्यावेळी संघाचा Live Photo घेणे आवश्यक.</div>') +
             '<table class="gov-table"><thead><tr><th>हजर</th><th>खेळाडूचे नाव</th><th>शाळा</th></tr></thead><tbody>' + rowsA + '</tbody></table>' +
           '</div>' +
           '<div style="border:1.5px solid #cbd5e1; border-radius:8px; padding:10px; background:#fff;">' +
@@ -5315,7 +5317,7 @@ window.build14ColEntrySummary = function(list, unitTitle) {
               '<strong style="color:#1e1b4b;">संघ ब: ' + draft.teamB + '</strong>' +
               '<button type="button" onclick="window.startLiveCameraFor(\'B\')" class="btn btn-sm btn-primary">📷 संघ ब Live Photo</button>' +
             '</div>' +
-            (draft.photoB ? '<img src="' + draft.photoB + '" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1.5px solid #10b981;">' : '<div style="font-size:11px; color:#b45309; margin-bottom:6px;">⚠️ पहिल्या सामन्यावेळी संघाचा Live Photo घेणे आवश्यक.</div>') +
+            (draft.photoB ? '<img src="' + window.mPic_(draft.photoB) + '" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; margin-bottom:8px; border:1.5px solid #10b981;">' : '<div style="font-size:11px; color:#b45309; margin-bottom:6px;">⚠️ पहिल्या सामन्यावेळी संघाचा Live Photo घेणे आवश्यक.</div>') +
             '<table class="gov-table"><thead><tr><th>हजर</th><th>खेळाडूचे नाव</th><th>शाळा</th></tr></thead><tbody>' + rowsB + '</tbody></table>' +
           '</div>' +
         '</div>' +
@@ -5336,7 +5338,7 @@ window.build14ColEntrySummary = function(list, unitTitle) {
             '<strong>स्पर्धक खेळाडू हजेरी यादी (Chest Number सह)</strong>' +
             '<button type="button" onclick="window.startLiveCameraFor(\'A\')" class="btn btn-sm btn-primary">📷 हीट समूह Live Photo</button>' +
           '</div>' +
-          (draft.photoA ? '<img src="' + draft.photoA + '" style="max-height:150px; border-radius:6px; margin-bottom:8px;">' : '') +
+          (draft.photoA ? '<img src="' + window.mPic_(draft.photoA) + '" style="max-height:150px; border-radius:6px; margin-bottom:8px;">' : '') +
           '<table class="gov-table"><thead><tr><th>हजर</th><th>Chest No</th><th>खेळाडूचे नाव</th><th>बीट</th><th>शाळा</th></tr></thead><tbody>' + rowsInd + '</tbody></table>' +
         '</div>';
     }
