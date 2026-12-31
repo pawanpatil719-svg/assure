@@ -6574,8 +6574,8 @@ window.build14ColEntrySummary = function(list, unitTitle) {
   w.__t9 = true;
   window.printHtmlInIsoA4 = w;
  }
- if (document.readyState === 'complete') setTimeout(install, 1200);
- else window.addEventListener('load', function() { setTimeout(install, 1200); });
+ if (document.readyState === 'complete') setTimeout(install, 30);
+ else window.addEventListener('load', function() { setTimeout(install, 30); });
 })();
 /* ===== T10: तक्रार प्रक्रिया: EI तडजोड पॅनेल + समितीचे सुधारित क्रमांक + निकालपत्रावर समितीची नोंद ===== */
 (function() {
@@ -6790,8 +6790,8 @@ window.build14ColEntrySummary = function(list, unitTitle) {
   }
  }
  function installAll() { installSubmit(); installPrint(); }
- if (document.readyState === 'complete') setTimeout(installAll, 1800);
- else window.addEventListener('load', function() { setTimeout(installAll, 1800); });
+ if (document.readyState === 'complete') setTimeout(installAll, 45);
+ else window.addEventListener('load', function() { setTimeout(installAll, 45); });
  if (!window.__t10Obs) {
   window.__t10Obs = new MutationObserver(function() { try { ensureEiPanel(); enhanceCommittee(); } catch (e) {} });
   window.__t10Obs.observe(document.body, { childList: true, subtree: true });
@@ -6972,8 +6972,8 @@ window.build14ColEntrySummary = function(list, unitTitle) {
    window.printHtmlInIsoA4 = w2;
   }
  }
- if (document.readyState === 'complete') setTimeout(installAll, 2200);
- else window.addEventListener('load', function() { setTimeout(installAll, 2200); });
+ if (document.readyState === 'complete') setTimeout(installAll, 55);
+ else window.addEventListener('load', function() { setTimeout(installAll, 55); });
  /* OS स्क्रीनवर रिले संघ दिसावेत */
  function osInfo() {
   var root = document.getElementById('fieldLiveOpsRoot');
@@ -7339,8 +7339,8 @@ function ensureTab() {
   }
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 2600);
- else window.addEventListener('load', function() { setTimeout(installNav, 2600); });
+ if (document.readyState === 'complete') setTimeout(installNav, 65);
+ else window.addEventListener('load', function() { setTimeout(installNav, 65); });
 })();
 /* ===== T13: बक्षीस वितरण यादी (वैयक्तिक: वयोगट-लिंग-खेळ निहाय, सांघिक: बीट नावाने) ===== */
 (function() {
@@ -7436,7 +7436,7 @@ function ensureTab() {
  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
  window.__pz = {
   load: function() {
-   if (typeof showLoader === 'function') showLoader('बक्षीस यादी तयार होत आहे...');
+   if (!PZ.data && typeof showLoader === 'function') showLoader('बक्षीस यादी तयार होत आहे...');
    google.script.run.withSuccessHandler(function(res) {
     if (typeof hideLoader === 'function') hideLoader();
     if (res && res.success) PZ.data = res; else alert((res && res.message) || 'त्रुटी!');
@@ -7497,8 +7497,8 @@ function ensureTab() {
   }
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 2900);
- else window.addEventListener('load', function() { setTimeout(installNav, 2900); });
+ if (document.readyState === 'complete') setTimeout(installNav, 72);
+ else window.addEventListener('load', function() { setTimeout(installNav, 72); });
 })();
 /* ===== T14: विभागीय संघ प्रपत्रे (मुख्य + राखीव) — PDF / Excel ===== */
 (function() {
@@ -7723,7 +7723,7 @@ function ensureTab() {
    } catch (e) { alert('प्रपत्र तयार करताना त्रुटी: ' + e.message); } finally { FS.ov = null; }
   },
   load: function() {
-   if (typeof showLoader === 'function') showLoader('मंजूर संघ माहिती लोड होत आहे...');
+   if (!FS.data && typeof showLoader === 'function') showLoader('मंजूर संघ माहिती लोड होत आहे...');
    google.script.run.withSuccessHandler(function(res) {
     if (typeof hideLoader === 'function') hideLoader();
     if (res && res.success) FS.data = res; else alert((res && res.message) || 'त्रुटी!');
@@ -7774,8 +7774,8 @@ function ensureTab() {
   }
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 3200);
- else window.addEventListener('load', function() { setTimeout(installNav, 3200); });
+ if (document.readyState === 'complete') setTimeout(installNav, 80);
+ else window.addEventListener('load', function() { setTimeout(installNav, 80); });
 })();
  
 /* ===== T16: नवीन खेळाडू थेट नोंदणी (TECH_HEAD / PO) ===== */
@@ -7910,12 +7910,12 @@ function ensureTab() {
   }
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 3800);
- else window.addEventListener('load', function() { setTimeout(installNav, 3800); });
+ if (document.readyState === 'complete') setTimeout(installNav, 95);
+ else window.addEventListener('load', function() { setTimeout(installNav, 95); });
 })();
 /* ===== T19: राज्यस्तरीय निवड (फक्त विभागीय स्तरावर प्राविण्य मिळालेले खेळाडू) ===== */
 (function() {
- var X = { d: null, extra: null, f: 'all', sp: '', busy: false, open: {}, dr: {}, mine: null, msg: '' };
+ var X = { v: 'sel', d: null, extra: null, f: 'all', sp: '', busy: false, open: {}, dr: {}, mine: null, msg: '' };
  var PL = ['प्रथम', 'द्वितीय', 'तृतीय'], HL = { PO: 'प्रकल्प अधिकारी', AIDED: 'APO (अनुदानित)', GOVT: 'APO (शासकीय)', BOTH: 'दोन्ही APO' };
  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
  function role() { return (typeof SESSION !== 'undefined' && SESSION && String(SESSION.role || '').trim()) || ''; }
@@ -7957,7 +7957,7 @@ function ensureTab() {
   var n = 0; X.d.state.forEach(function(s) { n += (s.reserve || []).length; });
   var bt = function(set, f, m, t, c) { return '<button type="button" class="btn btn-sm ' + c + '" data-st="doc" data-set="' + set + '" data-f="' + f.id + '" data-m="' + m + '">' + t + '</button>'; };
   var list = function(set, t) { return '<h4 style="margin:12px 0 2px;font-size:14px;color:#1e1b4b;">' + t + '</h4>' + window.__fs.stForms().map(function(f) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed #cbd5e1;"><span style="font-size:13px;">' + esc(f.title) + '</span><span style="display:flex;gap:6px;">' + bt(set, f, 'pdf', 'PDF / प्रिंट', 'btn-primary') + (f.id === 'ID' ? '' : bt(set, f, 'xls', 'Excel', 'btn-success')) + '</span></div>'; }).join(''); };
-  return '<details class="card" data-stk="#forms" style="margin-bottom:10px;"' + (X.open['#forms'] ? ' open' : '') + '><summary style="cursor:pointer;font-weight:800;color:#1e1b4b;min-height:32px;">राज्यस्तरीय प्रपत्रे, ओळखपत्रे व Excel</summary><div style="margin-top:8px;"><button type="button" class="btn btn-success" data-st="xl">एकत्रित Excel (विभागीय रचनेप्रमाणे)</button></div>' + list('MAIN', 'मुख्य खेळाडू') + (n ? list('RES', 'राखीव खेळाडू') : '') + '</details>';
+  return '<div class="card"><div><button type="button" class="btn btn-success" data-st="xl">एकत्रित Excel (विभागीय रचनेप्रमाणे)</button></div>' + list('MAIN', 'मुख्य खेळाडू') + (n ? list('RES', 'राखीव खेळाडू') : '') + '</div>';
  }
  function docs() { return role() === 'PO' || DLG_('state'); }
  function gs() {
@@ -7970,9 +7970,12 @@ function ensureTab() {
   var h = '<div class="card" style="border-left:5px solid #047857;margin-bottom:10px;"><h2 style="font-size:16px;color:#065f46;margin:0;">राज्यस्तरीय निवड</h2><p style="font-size:12.5px;color:#475569;margin:3px 0 0;">विभागीय स्तरावर क्रमांक मिळालेले खेळाडू निवडा व जतन करा.</p>';
   if (!X.d) { root.innerHTML = h + '<p style="margin-top:8px;">' + esc(X.msg || 'माहिती येत आहे...') + '</p></div>'; return; }
   var st = X.d.state, ids = {}, sch = {}; st.forEach(function(s) { all(s).forEach(function(p) { ids[p.studentId] = 1; (sch[p.school] = sch[p.school] || {})[p.studentId] = 1; }); });
+  h = h.replace('राज्यस्तरीय निवड</h2>', { sel: 'राज्यस्तरीय निवड', list: 'राज्यस्तरीय यादी', forms: 'राज्यस्तरीय प्रपत्रे, ओळखपत्रे व Excel' }[X.v] + '</h2>'); if (X.v !== 'sel') h = h.replace('विभागीय स्तरावर क्रमांक मिळालेले खेळाडू निवडा व जतन करा.', 'फक्त राज्यासाठी निवडलेले खेळाडू व त्यांचे निवडलेले खेळ प्रकार.');
   h += '<p style="font-size:13.5px;margin:8px 0 0;">निवडलेले गट: <b>' + st.length + '</b> | खेळाडू: <b>' + Object.keys(ids).length + '</b> | शाळा: <b>' + Object.keys(sch).length + '</b></p>' + (X.d.can ? '' : '<p style="font-size:12.5px;color:#92400e;margin:4px 0 0;">निवडीचा अधिकार: ' + HL[X.d.holder] + '. येथे फक्त पाहता येते.</p>') + '</div>';
-  h += forms();
-  if (st.length) h += '<details class="card" data-stk="#list" style="margin-bottom:10px;"' + (X.open['#list'] ? ' open' : '') + '><summary style="cursor:pointer;font-weight:800;color:#1e1b4b;min-height:32px;">राज्यस्तरीय यादी</summary>' + listH() + '<button type="button" class="btn btn-primary" data-st="lp" style="margin-top:8px;">यादी PDF / प्रिंट</button></details>';
+  if (X.v !== 'sel') {
+   var non = !st.length ? 'आधी "राज्य निवड" मध्ये खेळाडू निवडून जतन करा. मग येथे सर्व तयार मिळेल.' : X.v === 'forms' && !docs() ? 'प्रपत्रे PO व राज्य निवडीचा अधिकार दिलेल्या कार्यासनाला उपलब्ध आहेत.' : '';
+   root.innerHTML = h + (non ? '<div class="card" style="color:#475569;">' + non + '</div>' : X.v === 'forms' ? forms() : '<div class="card"><button type="button" class="btn btn-primary" data-st="lp" style="margin-bottom:8px;">यादी PDF / प्रिंट</button>' + listH() + '</div>'); return;
+  }
   var L = gs(), sp = L.map(function(g) { return g.sport; }).filter(function(x, i, a) { return a.indexOf(x) === i; });
   h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><select data-st="sp" aria-label="खेळ प्रकार" style="padding:9px;flex:1;min-width:150px;">' + opts(sp.map(esc), esc(X.sp), 'सर्व खेळ प्रकार') + '</select><select data-st="f" aria-label="स्थिती" style="padding:9px;flex:1;min-width:150px;">' + [['all', 'सर्व गट'], ['y', 'निवड झालेले'], ['n', 'निवड नसलेले']].map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === X.f ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
   L = L.filter(function(g) { return (!X.sp || g.sport === X.sp) && (X.f === 'all' || !!sel(g.groupKey) === (X.f === 'y')); });
@@ -7983,13 +7986,13 @@ function ensureTab() {
   return '<div class="table-wrap"><table class="gov-table"><thead><tr><th>अ.क्र.</th><th>खेळाडू</th><th>शाळा</th><th>खेळ प्रकार</th><th>वयोगट</th><th>मुलगा / मुलगी</th><th>विभागीय क्रमांक</th></tr></thead><tbody>' + X.d.state.slice().sort(srt).map(function(s) { return [['', s.main], [' (राखीव)', s.reserve]].map(function(q) { return (q[1] || []).map(function(p) { return '<tr><td>' + (++i) + '</td><td style="text-align:left;">' + esc(p.name) + q[0] + '</td><td style="text-align:left;">' + esc(p.school) + '</td><td>' + esc(s.sport) + '</td><td>' + esc(s.ageGroup) + '</td><td>' + esc(s.gender) + '</td><td>' + esc(p.place || s.place) + '</td></tr>'; }).join(''); }).join(''); }).join('') + '</tbody></table></div>';
  }
  function call(txt, fn, args, ok) {
-  if (X.busy) return; X.busy = true; if (typeof showLoader === 'function') showLoader(txt);
+  if (X.busy) return; X.busy = true; if (txt && typeof showLoader === 'function') showLoader(txt);
   var end = function() { X.busy = false; if (typeof hideLoader === 'function') hideLoader(); };
   var r = google.script.run.withSuccessHandler(function(v) { end(); if (v && v.success) ok(v); else { X.msg = (v && v.message) === 'अनधिकृत विनंती.' ? 'सर्व्हरवरील राज्य निवड फाईल अजून टाकलेली नाही.' : (v && v.message) || 'माहिती मिळाली नाही.'; if (X.d) alert(X.msg); render(); } })
    .withFailureHandler(function() { end(); X.msg = 'इंटरनेट तपासून पुन्हा प्रयत्न करा.'; if (X.d) alert(X.msg); render(); });
   r[fn].apply(r, args);
  }
- function load() { X.dr = {}; X.extra = null; render(); call('माहिती येत आहे...', 'stateGet', [], function(v) { X.d = v; render(); }); }
+ function load() { X.dr = {}; render(); call(X.d ? '' : 'माहिती येत आहे...', 'stateGet', [], function(v) { if (X.d && JSON.stringify(X.d.state) !== JSON.stringify(v.state)) X.extra = null; X.d = v; render(); }); }
  function withStu(cb) { if (X.extra) return cb(); call('खेळाडूंची माहिती येत आहे...', 'stateStudents', [], function(v) { X.extra = v.students || []; cb(); }); }
  function save(g, clr) {
   var d = draft(g), n = 0; if (!clr) Object.keys(d.pl).forEach(function(i) { if (d.pl[i]) n++; });
@@ -8021,7 +8024,7 @@ function ensureTab() {
   b.innerHTML = '<summary style="cursor:pointer;font-weight:800;color:#065f46;font-size:15px;min-height:32px;">🏅 राज्यस्तरीय स्पर्धेसाठी ' + (eo ? 'तुमच्या बीटमधील' : 'तुमच्या शाळेची') + ' निवड: ' + X.mine.length + '</summary><div class="table-wrap" style="margin-top:8px;"><table class="data-table"><thead><tr><th>खेळाडू</th>' + (eo ? '<th>शाळा</th>' : '') + '<th>खेळ प्रकार</th><th>वयोगट</th><th>विभागीय क्रमांक</th></tr></thead><tbody>' + X.mine.map(function(p) { return '<tr><td><b>' + esc(p.name) + '</b>' + (p.kind === 'राखीव' ? ' (राखीव)' : '') + '</td>' + (eo ? '<td style="font-size:12px;">' + esc(p.school) + '</td>' : '') + '<td>' + esc(p.sport) + '</td><td>' + esc(p.ageGroup) + '</td><td>' + esc(p.place) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   m.insertBefore(b, m.firstChild);
  }
- window.__st = { load: load, tag: function(n) {
+ window.__st = { load: load, view: function(v) { if (v) { X.v = v; render(); window.scrollTo(0, 0); } return X.v; }, tag: function(n) {
   var L = (X.d && X.d.state) || X.tag, c = {}, k = String(n || '').trim(); if (!L) return ''; L.forEach(function(s) { all(s).forEach(function(p) { if (String(p.school).trim() === k) c[p.studentId] = 1; }); });
   var q = Object.keys(c).length; return q ? ' <span style="display:inline-block;background:#d1fae5;color:#065f46;border:1px solid #047857;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;">🏅 राज्य निवड: ' + q + '</span>' : '';
  } };
@@ -8041,7 +8044,7 @@ function ensureTab() {
   var bs = window.switchTab, w2 = function(t) { var r = bs.apply(this, arguments); if (t === 'state') load(); return r; }; w2.__t19 = true; window.switchTab = w2;
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 3900); else window.addEventListener('load', function() { setTimeout(installNav, 3900); });
+ if (document.readyState === 'complete') setTimeout(installNav, 97); else window.addEventListener('load', function() { setTimeout(installNav, 97); });
 })();
 /* ===== T18: विभागीय एकत्रित Excel (PO / TECH_HEAD) ===== */
 (function() {
@@ -8130,8 +8133,8 @@ function ensureTab() {
   }
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 4100);
- else window.addEventListener('load', function() { setTimeout(installNav, 4100); });
+ if (document.readyState === 'complete') setTimeout(installNav, 102);
+ else window.addEventListener('load', function() { setTimeout(installNav, 102); });
 })();
 /* ===== T15: प्रमाणपत्रे v3 (नमुना चित्रावर भरणे, सन/QR/PO मान्यता) ===== */
 (function() {
@@ -8371,10 +8374,12 @@ function ensureTab() {
    }); });
   }
   if (CF.raw && CF.rawId === (c.templateId || '')) { go(CF.raw); return; }
-  google.script.run.withSuccessHandler(function(res) {
+  var ck = './cert-tpl-' + encodeURIComponent(c.templateId || 'default');
+  var ask = function() { google.script.run.withSuccessHandler(function(res) {
    if (!res || !res.success) { alert((res && res.message) || 'नमुना चित्र मिळाले नाही.'); cb(''); return; }
-   CF.raw = res.dataUrl; CF.rawId = c.templateId || ''; go(CF.raw);
-  }).withFailureHandler(function() { alert('नमुना चित्र मिळाले नाही. इंटरनेट तपासा.'); cb(''); }).getCertTemplateImage(c.templateId || '');
+   CF.raw = res.dataUrl; CF.rawId = c.templateId || ''; try { caches.open('shr-tpl').then(function(h) { return h.put(ck, new Response(res.dataUrl)); }).catch(function() {}); } catch (e) {} go(CF.raw);
+  }).withFailureHandler(function() { alert('नमुना चित्र मिळाले नाही. इंटरनेट तपासा.'); cb(''); }).getCertTemplateImage(c.templateId || ''); };
+  try { caches.open('shr-tpl').then(function(h) { return h.match(ck); }).then(function(x) { return x ? x.text() : ''; }).catch(function() { return ''; }).then(function(t) { if (t && t.indexOf('data:image') === 0) { CF.raw = t; CF.rawId = c.templateId || ''; go(t); } else ask(); }); } catch (e) { ask(); }
  }
  var PRINT_CSS = '@page{size:297mm 210mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
   + 'html,body{background:#fff}body{font-family:"Noto Sans Devanagari","Mukta","Nirmala UI",sans-serif}'
@@ -8469,7 +8474,7 @@ function ensureTab() {
  var qT = null;
  window.__cf = {
   load: function() {
-   if (typeof showLoader === 'function') showLoader('प्रमाणपत्र माहिती लोड होत आहे...');
+   if (!CF.data && typeof showLoader === 'function') showLoader('प्रमाणपत्र माहिती लोड होत आहे...');
    google.script.run.withSuccessHandler(function(res) {
     if (typeof hideLoader === 'function') hideLoader();
     if (res && res.success) CF.data = res; else alert((res && res.message) || 'त्रुटी!');
@@ -8492,6 +8497,7 @@ function ensureTab() {
   one: function(kind, i) { var V = visible(), it = (kind === 'MERIT' ? V.merit : V.part)[i]; if (it) printCerts(kind, [it], (kind === 'MERIT' ? 'प्राविण्य_प्रमाणपत्र_' : 'सहभाग_प्रमाणपत्र_') + String(it.name).replace(/\s+/g, '_')); },
   saveCfg: function() {
    function g(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+   try { caches.delete('shr-tpl'); } catch (e) {} CF.raw = null;
    var payload = { year: g('cf_year'), venue: g('cf_venue'), dateText: g('cf_date'), templateId: g('cf_tpl').trim(), signatories: [] };
    if (typeof showLoader === 'function') showLoader('जतन होत आहे...');
    google.script.run.withSuccessHandler(function(res) {
@@ -8525,8 +8531,8 @@ function ensureTab() {
   }
   try { ensureTab(); } catch (e) {}
  }
- if (document.readyState === 'complete') setTimeout(installNav, 3500);
- else window.addEventListener('load', function() { setTimeout(installNav, 3500); });
+ if (document.readyState === 'complete') setTimeout(installNav, 87);
+ else window.addEventListener('load', function() { setTimeout(installNav, 87); });
 })();
   window.uploadEiPhoto_ = function(target, dataUrl) {
  var dr = ACTIVE_EI_ATTENDANCE_DRAFT;
@@ -9831,6 +9837,72 @@ window.confirmEiStartMatchAndNotifyOs = function() { if (!window.eiPhotoReady_()
     h = null;
   }
   if (document.readyState === 'complete') setTimeout(start, 450); else window.addEventListener('load', function () { setTimeout(start, 450); });
+})();
+</script>
+<style id="nxcss">
+@media screen{
+#appView nav.tab-bar{display:none}
+header.top-bar{position:sticky;top:0;z-index:40}
+#appView header .header-inner{max-width:1280px;margin:auto;padding:8px 16px;display:flex;flex-wrap:nowrap;gap:11px;align-items:center}
+#appView header .header-inner>div:first-child{flex:1;min-width:0}#appView header .header-inner>div:first-child>div{min-width:0}
+#appView header .badge-year{display:none}#appView header strong{font-size:18px!important;line-height:1.25;display:block}
+#userBanner{font-size:13.5px!important;line-height:1.35;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#appView header .btn{background:#ffffff1f!important;color:#fff!important;border:1px solid #ffffff80!important;box-shadow:none!important;border-radius:8px;min-height:44px;padding:6px 12px;font-weight:700;display:inline-flex;align-items:center;font-size:14px}
+#nxw{max-width:1280px;margin:auto;padding:16px 16px 40px;display:grid;grid-template-columns:216px minmax(0,1fr);gap:22px;align-items:start}
+#nxw>main.container{max-width:none;margin:0;padding:0;width:auto;min-width:0}
+#nx{position:sticky;top:80px;background:#fff;border:1px solid #dccfd0;border-radius:14px;padding:8px;max-height:calc(100vh - 96px);overflow:auto}
+#nx button{border:0;background:none;color:#1f1416;border-radius:10px;min-height:38px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:15px;line-height:1.25;text-align:start;width:100%;display:flex;gap:9px;align-items:center}
+#nx button:hover{background:#fbeeee}#nx button[aria-current]{background:#8f1524;color:#fff}#nx button:focus-visible{outline:3px solid #a81c2b;outline-offset:1px}
+#nx .nxm{display:none}#nx h3{margin:8px 12px 2px;font-size:13px;color:#6b4a4e;font-weight:700}#nx .nxg:first-child h3{margin-top:4px}
+}
+@media screen and (max-width:900px){
+#nxw{display:block;padding:10px 12px 32px}#nx{position:static;max-height:none;overflow:visible;margin-bottom:12px;padding:5px}
+#nx .nxm{display:flex;gap:2px}#nx .nxm button{flex:1;min-width:0;flex-direction:column;gap:1px;justify-content:center;text-align:center;padding:5px 0;font-size:12.5px;min-height:50px}
+#nx .nxg{display:none}#nx .nxg.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border-top:1px solid #eadfe0;margin-top:5px;padding-top:6px}
+#nx .nxg h3{display:none}#nx .nxg button{min-height:46px;border:1px solid #dccfd0;font-size:14px;padding:6px 9px;gap:6px}#nx .nxg button[aria-current]{border-color:#8f1524}#nx .nxg.one{display:none}
+#appView header .header-inner{padding:8px 12px;gap:8px}#appView header .header-inner>div:last-child{flex-wrap:nowrap!important;gap:6px!important}#appView header .status-pill{display:none}#appView header .btn{padding:6px 9px;font-size:13px}#appView header .nxl{display:none}
+}
+</style>
+<script>
+/* ===== मेनू: इतर ॲप्सप्रमाणे (संगणक: डावीकडे; मोबाइल: वर 4-5 भाग). मूळ बटणे तशीच; येथे फक्त मांडणी ===== */
+(function() {
+ var G = [['home', '📊', 'डॅशबोर्ड', '', ['dashboard']], ['pl', '👥', 'खेळाडू', 'खेळाडू', ['register', 'students', 'direct']],
+  ['pr', '🏆', 'प्रकल्प', 'प्रकल्पस्तरीय स्पर्धा', ['po_spardha', 'field_live_ops', 'grievance_panel', 'print', 'prize', 'cert']],
+  ['dv', '🎽', 'विभाग', 'विभागीय स्पर्धा', ['squad', 'forms', 'dvx']],
+  ['st', '🏅', 'राज्य', 'राज्यस्तरीय स्पर्धा', ['state']], ['ad', '⚙️', 'व्यवस्था', 'व्यवस्था', ['users', 'setu']]];
+ var NM = { forms: 'संघ प्रपत्रे', squad: 'संघ निवड', dvx: 'एकत्रित Excel', print: 'प्रपत्रे व डाउनलोड', users: 'युझर व पासवर्ड', students: '', dashboard: '' };
+ var SV = [['🏅', 'राज्य निवड', 'sel'], ['📋', 'राज्यस्तरीय यादी', 'list'], ['📄', 'प्रपत्रे, ओळखपत्रे व Excel', 'forms']];
+ var cur = '', sig = '';
+ function split(b) { var t = b.textContent.trim(), m = /^([^\u0900-\u097FA-Za-z0-9]+)\s*(.+)$/.exec(t); return m ? [m[1].trim(), m[2]] : ['•', t]; }
+ function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+ function mk(ic, tx, on, f) { var b = el('button'), i = el('span'), s = el('span'); b.type = 'button'; i.textContent = ic; i.setAttribute('aria-hidden', 'true'); s.textContent = tx; b.appendChild(i); b.appendChild(s); if (on) b.setAttribute('aria-current', 'page'); b.onclick = f; return b; }
+ function draw() {
+  var nav = document.getElementById('navTabs'), main = document.querySelector('#appView main.container'); if (!nav || !main) return;
+  var L = [].slice.call(nav.querySelectorAll('button')).filter(function(b) { return b.style.display !== 'none' && !b.classList.contains('hidden'); });
+  var s = L.map(function(b) { return b.id + b.textContent + (b.classList.contains('active') ? 1 : 0); })  .join('|') + cur + (window.__st ? window.__st.view() : ''); if (s === sig) return; sig = s;
+  var w = document.getElementById('nxw'), nx = document.getElementById('nx');
+  if (!w) { w = el('div'); w.id = 'nxw'; nx = el('nav', 'no-print'); nx.id = 'nx'; nx.setAttribute('aria-label', 'मुख्य मेनू'); main.parentNode.insertBefore(w, main); w.appendChild(nx); w.appendChild(main); }
+  var used = {}, S = G.map(function(g) { var it = L.filter(function(b) { var k = b.id.replace(/^btn_/, ''); if (g[4].indexOf(k) < 0) return false; used[b.id] = 1; return true; }).sort(function(a, b) { return g[4].indexOf(a.id.slice(4)) - g[4].indexOf(b.id.slice(4)); }); return { k: g[0], ic: g[1], t: g[2], h: g[3], it: it }; });
+  var rest = L.filter(function(b) { return !used[b.id]; }); if (rest.length) S[S.length - 1].it = S[S.length - 1].it.concat(rest);
+  S = S.filter(function(g) { return g.it.length; });
+  var act = S.filter(function(g) { return g.it.some(function(b) { return b.classList.contains('active'); }); })[0], open = cur || (act && act.k);
+  nx.textContent = ''; var top = el('div', 'nxm'); nx.appendChild(top);
+  S.forEach(function(g) {
+   var many = g.it.length > 1 || g.k === 'st';
+   top.appendChild(mk(g.ic, g.t, g.k === open, function() { if (g.k === 'st') { cur = ''; g.it[0].click(); } else if (g.it.length === 1) { cur = ''; g.it[0].click(); } else { cur = g.k; draw(); } }));
+   var d = el('div', 'nxg' + (g.k === open ? ' on' : '') + (many ? '' : ' one')); if (g.h) { var h = el('h3'); h.textContent = g.h; d.appendChild(h); }
+   if (g.k === 'st') SV.forEach(function(v) { var b = g.it[0], a = b.classList.contains('active'); d.appendChild(mk(v[0], v[1], a && window.__st.view() === v[2], function() { cur = ''; window.__st.view(v[2]); if (!b.classList.contains('active')) b.click(); draw(); })); });
+   else g.it.forEach(function(b) { var p = split(b), q = NM[b.id.slice(4)]; if (q) p[1] = q; d.appendChild(mk(p[0], p[1], b.classList.contains('active'), function() { cur = ''; b.click(); window.scrollTo(0, 0); })); });
+   nx.appendChild(d);
+  });
+ }
+ function head() {
+  var h = document.querySelector('#appView header.top-bar'); if (!h || h.__nx) return; h.__nx = 1;
+  var st = h.querySelector('strong'); if (st) st.textContent = 'शौर्य';
+  [].forEach.call(h.querySelectorAll('.btn'), function(b) { var t = b.textContent.trim(); if (/रिफ्रेश/.test(t)) { b.innerHTML = '🔄<span class="nxl">&nbsp;रिफ्रेश</span>'; b.setAttribute('aria-label', 'रिफ्रेश'); } else if (/सेतू/.test(t)) b.textContent = 'सेतू'; else if (/बाहेर/.test(t)) b.textContent = 'बाहेर पडा'; });
+ }
+ function go() { var nav = document.getElementById('navTabs'); if (!nav) return; head(); draw(); new MutationObserver(function() { draw(); }).observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'], characterData: true }); }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
 </body>
