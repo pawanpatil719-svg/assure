@@ -2468,7 +2468,7 @@ header.top-bar .header-inner{padding:8px 12px;gap:8px}header.top-bar .btn-sm{min
                 <td>
                   ${sc.registeredCount > 0
                     ? `<span class="link-school" onclick="openDrillSchool('${sc.primaryUdise}')">${sc.schoolName}</span>`
-                    : `<span style="color:#475569; font-weight:600;">${sc.schoolName}</span>`}
+                    : `<span style="color:#475569; font-weight:600;">${sc.schoolName}</span>`}${window.__st ? window.__st.tag(sc.schoolName) : ''}
                   <br><span style="font-size:11px; color:#64748b;">UDISE: ${sc.primaryUdise}</span>
                 </td>
                 <td>${sc.schoolType}<br><span style="font-size:11px; color:#64748b;">${sc.beat} (${sc.taluka})</span></td>
@@ -7533,13 +7533,14 @@ function ensureTab() {
   return (ageIdx(a.ageGroup) - ageIdx(b.ageGroup)) || (x[0] - y[0]) || (x[1] - y[1]) || (a.sport < b.sport ? -1 : (a.sport > b.sport ? 1 : 0)) || (GENS.indexOf(a.gender) - GENS.indexOf(b.gender));
  }
  function approved() {
+  if (FS.ov) return FS.ov.groups.slice().sort(gSort);
   return ((FS.data && FS.data.groups) || []).filter(function(g) { return g.squad && g.squad.status === 'PO_Approved'; }).sort(gSort);
  }
  function stuIndex() {
   var idx = {};
   try { (APP_DATA.students || []).forEach(function(s) { idx[String(s.Student_ID).trim()] = s; }); } catch (e) {}
   /* PO ने दिलेल्या अधिकाराने APO ला संघातील सर्व खेळाडू (दोन्ही प्रकारच्या शाळा) */
-  try { (FS.extra || []).forEach(function(s) { idx[String(s.Student_ID).trim()] = s; }); } catch (e) {}
+  try { (FS.ov ? FS.ov.extra : FS.extra || []).forEach(function(s) { idx[String(s.Student_ID).trim()] = s; }); } catch (e) {}
   return idx;
  }
  // संच तयार करणे: प्रत्येक गट (विद्यार्थी वस्तू) + एकत्रित युनिक यादी
@@ -7595,7 +7596,7 @@ function ensureTab() {
  }
  function buildForm(setKey, form, S) {
   var set = SETS.filter(function(x) { return x.key === setKey; })[0], data = S[setKey];
-  var unit = 'विभागीय संघ' + set.suffix, html = '', title;
+  var LV = FS.ov ? 'राज्यस्तरीय' : 'विभागीय', unit = LV + ' संघ' + set.suffix, html = '', title;
   if (form.entry) {
    var parts = [];
    data.groups.filter(function(gr) { return gr.g.gender === form.gen; }).forEach(function(gr) {
@@ -7611,9 +7612,11 @@ function ensureTab() {
    html = runTpl(form.tpl, list, form.gen, '', '', unit);
   }
   if (!html) return null;
-  html = html.replace(/प्रकल्पस्तरीय(\s+)क्रीडा(\s+)स्पर्धा(\s+)सन(\s+)(२०२६-२७|2026-27)/g, 'नाशिक विभागस्तरीय क्रीडा स्पर्धा सन २०२६-२७');
-  var banner = '<div style="text-align:center;font-weight:900;font-size:15px;color:' + (setKey === 'RES' ? '#92400e' : '#065f46') + ';border:2px solid currentColor;border-radius:8px;padding:5px;margin-bottom:8px;">विभागीय स्पर्धा संघ — ' + esc(set.title) + '</div>';
-  title = ('विभागीय_संघ_' + form.title).replace(/[\\\/:*?"<>|—]+/g, ' ').replace(/\s+/g, '_') + set.suffix.replace(/\s+/g, '_');
+  html = html.replace(/प्रकल्पस्तरीय(\s+)क्रीडा(\s+)स्पर्धा(\s+)सन(\s+)(२०२६-२७|2026-27)/g, FS.ov ? 'राज्यस्तरीय क्रीडा स्पर्धा सन २०२६-२७' : 'नाशिक विभागस्तरीय क्रीडा स्पर्धा सन २०२६-२७');
+  if (FS.ov) html = html.replace(/प्रकल्पस्तरीय(\s+)क्रीडा/g, 'राज्यस्तरीय$1क्रीडा');
+  if (form.id === 'ID') return { html: html.replace(/खेळाडू ओळखपत्र व पात्रता प्रमाणपत्र सन २०२६-२७/g, 'राज्यस्तरीय क्रीडा स्पर्धा सन २०२६-२७<br>खेळाडू ओळखपत्र व पात्रता प्रमाणपत्र'), title: 'राज्यस्तरीय_खेळाडू_ओळखपत्रे' + set.suffix.replace(/\s+/g, '_') };
+  var banner = '<div style="text-align:center;font-weight:900;font-size:15px;color:' + (setKey === 'RES' ? '#92400e' : '#065f46') + ';border:2px solid currentColor;border-radius:8px;padding:5px;margin-bottom:8px;">' + LV + ' स्पर्धा संघ — ' + esc(set.title) + '</div>';
+  title = (LV + '_संघ_' + form.title).replace(/[\\\/:*?"<>|—]+/g, ' ').replace(/\s+/g, '_') + set.suffix.replace(/\s+/g, '_');
   return { html: banner + html, title: title };
  }
  function toCsv(html) {
@@ -7704,7 +7707,19 @@ function ensureTab() {
   }).join('');
   root.innerHTML = head + sum + sets;
  }
+ var STF = FORMS.concat([{ id: 'ID', title: 'खेळाडू ओळखपत्रे', tpl: 'ID_CARDS' }]);
  window.__fs = {
+  stForms: function() { return STF; },
+  /* राज्यस्तरीय: तीच रचना, फक्त शीर्षक व खेळाडू वेगळे */
+  st: function(ov, setKey, formId, mode) {
+   FS.ov = ov;
+   try {
+    var S = buildSets(), f = STF.filter(function(x) { return x.id === formId; })[0], r = buildForm(setKey, f, S);
+    if (S.missing.length) alert('नोंदणी यादीत न सापडलेले खेळाडू: ' + S.missing.join(', '));
+    if (!r) { alert('या प्रपत्रासाठी खेळाडू उपलब्ध नाहीत.'); return; }
+    if (mode === 'xls') download(r.title + '.xls', toXls(r.html), 'application/vnd.ms-excel'); else window.printHtmlInIsoA4(r.html, r.title, formId === 'ID');
+   } catch (e) { alert('प्रपत्र तयार करताना त्रुटी: ' + e.message); } finally { FS.ov = null; }
+  },
   load: function() {
    if (typeof showLoader === 'function') showLoader('मंजूर संघ माहिती लोड होत आहे...');
    google.script.run.withSuccessHandler(function(res) {
@@ -7895,6 +7910,136 @@ function ensureTab() {
  }
  if (document.readyState === 'complete') setTimeout(installNav, 3800);
  else window.addEventListener('load', function() { setTimeout(installNav, 3800); });
+})();
+/* ===== T19: राज्यस्तरीय निवड (फक्त विभागीय स्तरावर प्राविण्य मिळालेले खेळाडू) ===== */
+(function() {
+ var X = { d: null, extra: null, f: 'all', sp: '', busy: false, open: {}, dr: {}, mine: null, msg: '' };
+ var PL = ['प्रथम', 'द्वितीय', 'तृतीय'], HL = { PO: 'प्रकल्प अधिकारी', AIDED: 'APO (अनुदानित)', GOVT: 'APO (शासकीय)', BOTH: 'दोन्ही APO' };
+ function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+ function role() { return (typeof SESSION !== 'undefined' && SESSION && String(SESSION.role || '').trim()) || ''; }
+ function off() { return role() === 'PO' || /^APO/.test(role()); }
+ function team(g) { return g.category === 'TEAM' || g.category === 'RELAY'; }
+ function ttl(g) { return esc(g.sport) + ' — ' + esc(g.ageGroup) + ' (' + esc(g.gender) + ')'; }
+ function sel(k) { return ((X.d && X.d.state) || []).filter(function(s) { return s.groupKey === k; })[0]; }
+ function srt(a, b) { return (a.sport + a.ageGroup + a.gender) < (b.sport + b.ageGroup + b.gender) ? -1 : 1; }
+ function all(s) { return (s.main || []).concat(s.reserve || []); }
+ function draft(g) {
+  var k = g.groupKey, s = sel(k), d = X.dr[k];
+  if (!d) {
+   d = X.dr[k] = { place: s ? s.place : '', pl: {} };
+   if (s) all(s).forEach(function(p) { d.pl[p.studentId] = team(g) ? 1 : p.place; });
+   else if (team(g)) g.main.concat(g.reserve).forEach(function(p) { d.pl[p.studentId] = 1; });
+  }
+  return d;
+ }
+ function opts(L, v, none) { return '<option value="">' + none + '</option>' + L.map(function(x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join(''); }
+ function card(g) {
+  var k = g.groupKey, s = sel(k), can = X.d.can && !g.gone, tm = team(g), L = g.main.map(function(p) { return [p, 'मुख्य']; }).concat(g.reserve.map(function(p) { return [p, 'राखीव']; }));
+  var h = '<details class="card" data-stk="' + esc(k) + '" style="margin-bottom:8px;border-left:5px solid ' + (s ? '#047857' : '#94a3b8') + ';"' + (X.open[k] ? ' open' : '') + '><summary style="cursor:pointer;font-weight:800;color:#1e1b4b;min-height:32px;">' + ttl(g) + ' <span style="font-size:12px;font-weight:700;color:' + (s ? '#065f46' : '#64748b') + ';">' + (s ? 'राज्यासाठी निवड: ' + all(s).length : 'निवड नाही') + '</span></summary>';
+  if (g.gone) h += '<p style="font-size:12.5px;color:#92400e;">या गटाचा विभागीय संघ आता मंजूर यादीत नाही. आधीची राज्य निवड तशीच आहे.</p>';
+  if (!can) return h + (s ? tbl(s) : '<p style="font-size:13px;color:#475569;">अजून निवड नाही.</p>') + '</details>';
+  var d = draft(g);
+  if (tm) h += '<label style="display:block;margin:8px 0;font-size:13px;font-weight:700;">विभागीय स्तरावरील क्रमांक<select data-st="place" style="display:block;width:100%;max-width:280px;padding:9px;margin-top:3px;">' + opts(PL, d.place, 'निवडा') + '</select></label>';
+  h += '<div class="table-wrap"><table class="data-table"><thead><tr><th>खेळाडू</th><th>शाळा</th><th>' + (tm ? 'निवड' : 'विभागीय क्रमांक') + '</th></tr></thead><tbody>' + L.map(function(x) {
+   var p = x[0], v = d.pl[p.studentId], lab = esc(p.name);
+   return '<tr><td><b>' + lab + '</b>' + (x[1] === 'राखीव' ? '<br><span style="font-size:11px;color:#92400e;">राखीव</span>' : '') + '</td><td style="font-size:12px;">' + esc(p.school) + '</td><td>' + (tm ? '<input type="checkbox" style="width:22px;height:22px;" data-st="ck" data-id="' + esc(p.studentId) + '" aria-label="' + lab + '"' + (v ? ' checked' : '') + '>' : '<select data-st="pl" data-id="' + esc(p.studentId) + '" aria-label="' + lab + '" style="padding:8px;min-width:96px;">' + opts(PL, v, 'निवड नाही') + '</select>') + '</td></tr>';
+  }).join('') + '</tbody></table></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button type="button" class="btn btn-success" data-st="save">राज्य निवड जतन करा</button>' + (s ? '<button type="button" class="btn btn-secondary" data-st="clr">या गटाची निवड काढा</button>' : '') + '</div>';
+  return h + (s ? '<p style="font-size:11.5px;color:#64748b;margin-top:6px;">जतन: ' + esc(s.at) + ', ' + esc(s.by) + '</p>' : '') + '</details>';
+ }
+ function tbl(s) { return '<div class="table-wrap"><table class="data-table"><thead><tr><th>खेळाडू</th><th>शाळा</th><th>विभागीय क्रमांक</th></tr></thead><tbody>' + [['', s.main], ['राखीव', s.reserve]].map(function(q) { return (q[1] || []).map(function(p) { return '<tr><td><b>' + esc(p.name) + '</b>' + (q[0] ? ' (राखीव)' : '') + '</td><td style="font-size:12px;">' + esc(p.school) + '</td><td>' + esc(p.place || s.place) + '</td></tr>'; }).join(''); }).join('') + '</tbody></table></div>'; }
+ function ov() {
+  return { groups: X.d.state.map(function(s) { return { sport: s.sport, ageGroup: s.ageGroup, gender: s.gender, category: s.category, squad: { main: s.main, reserve: s.reserve, approvedAt: s.at } }; }), extra: X.extra || [] };
+ }
+ function forms() {
+  if (!X.d.state.length || !docs()) return '';
+  var n = 0; X.d.state.forEach(function(s) { n += (s.reserve || []).length; });
+  var bt = function(set, f, m, t, c) { return '<button type="button" class="btn btn-sm ' + c + '" data-st="doc" data-set="' + set + '" data-f="' + f.id + '" data-m="' + m + '">' + t + '</button>'; };
+  var list = function(set, t) { return '<h4 style="margin:12px 0 2px;font-size:14px;color:#1e1b4b;">' + t + '</h4>' + window.__fs.stForms().map(function(f) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed #cbd5e1;"><span style="font-size:13px;">' + esc(f.title) + '</span><span style="display:flex;gap:6px;">' + bt(set, f, 'pdf', 'PDF / प्रिंट', 'btn-primary') + (f.id === 'ID' ? '' : bt(set, f, 'xls', 'Excel', 'btn-success')) + '</span></div>'; }).join(''); };
+  return '<details class="card" data-stk="#forms" style="margin-bottom:10px;"' + (X.open['#forms'] ? ' open' : '') + '><summary style="cursor:pointer;font-weight:800;color:#1e1b4b;min-height:32px;">राज्यस्तरीय प्रपत्रे, ओळखपत्रे व Excel</summary><div style="margin-top:8px;"><button type="button" class="btn btn-success" data-st="xl">एकत्रित Excel (विभागीय रचनेप्रमाणे)</button></div>' + list('MAIN', 'मुख्य खेळाडू') + (n ? list('RES', 'राखीव खेळाडू') : '') + '</details>';
+ }
+ function docs() { return role() === 'PO' || DLG_('state'); }
+ function gs() {
+  var L = (X.d.groups || []).slice(), have = {}; L.forEach(function(g) { have[g.groupKey] = 1; });
+  X.d.state.forEach(function(s) { if (!have[s.groupKey]) L.push(Object.assign({}, s, { gone: 1 })); });
+  return L.sort(srt);
+ }
+ function render() {
+  var root = document.getElementById('stateRoot'); if (!root) return;
+  var h = '<div class="card" style="border-left:5px solid #047857;margin-bottom:10px;"><h2 style="font-size:16px;color:#065f46;margin:0;">राज्यस्तरीय निवड</h2><p style="font-size:12.5px;color:#475569;margin:3px 0 0;">विभागीय स्तरावर क्रमांक मिळालेले खेळाडू निवडा व जतन करा.</p>';
+  if (!X.d) { root.innerHTML = h + '<p style="margin-top:8px;">' + esc(X.msg || 'माहिती येत आहे...') + '</p></div>'; return; }
+  var st = X.d.state, ids = {}, sch = {}; st.forEach(function(s) { all(s).forEach(function(p) { ids[p.studentId] = 1; (sch[p.school] = sch[p.school] || {})[p.studentId] = 1; }); });
+  h += '<p style="font-size:13.5px;margin:8px 0 0;">निवडलेले गट: <b>' + st.length + '</b> | खेळाडू: <b>' + Object.keys(ids).length + '</b> | शाळा: <b>' + Object.keys(sch).length + '</b></p>' + (X.d.can ? '' : '<p style="font-size:12.5px;color:#92400e;margin:4px 0 0;">निवडीचा अधिकार: ' + HL[X.d.holder] + '. येथे फक्त पाहता येते.</p>') + '</div>';
+  h += forms();
+  if (st.length) h += '<details class="card" data-stk="#list" style="margin-bottom:10px;"' + (X.open['#list'] ? ' open' : '') + '><summary style="cursor:pointer;font-weight:800;color:#1e1b4b;min-height:32px;">राज्यस्तरीय यादी</summary>' + listH() + '<button type="button" class="btn btn-primary" data-st="lp" style="margin-top:8px;">यादी PDF / प्रिंट</button></details>';
+  var L = gs(), sp = L.map(function(g) { return g.sport; }).filter(function(x, i, a) { return a.indexOf(x) === i; });
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><select data-st="sp" aria-label="खेळ प्रकार" style="padding:9px;flex:1;min-width:150px;">' + opts(sp.map(esc), esc(X.sp), 'सर्व खेळ प्रकार') + '</select><select data-st="f" aria-label="स्थिती" style="padding:9px;flex:1;min-width:150px;">' + [['all', 'सर्व गट'], ['y', 'निवड झालेले'], ['n', 'निवड नसलेले']].map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === X.f ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
+  L = L.filter(function(g) { return (!X.sp || g.sport === X.sp) && (X.f === 'all' || !!sel(g.groupKey) === (X.f === 'y')); });
+  root.innerHTML = h + (L.map(card).join('') || '<div class="card" style="color:#475569;">' + (X.d.groups.length ? 'या निवडीत गट नाही.' : 'PO यांनी मंजूर केलेला विभागीय संघ अजून नाही.') + '</div>');
+ }
+ function listH() {
+  var i = 0;
+  return '<div class="table-wrap"><table class="gov-table"><thead><tr><th>अ.क्र.</th><th>खेळाडू</th><th>शाळा</th><th>खेळ प्रकार</th><th>वयोगट</th><th>मुलगा / मुलगी</th><th>विभागीय क्रमांक</th></tr></thead><tbody>' + X.d.state.slice().sort(srt).map(function(s) { return [['', s.main], [' (राखीव)', s.reserve]].map(function(q) { return (q[1] || []).map(function(p) { return '<tr><td>' + (++i) + '</td><td style="text-align:left;">' + esc(p.name) + q[0] + '</td><td style="text-align:left;">' + esc(p.school) + '</td><td>' + esc(s.sport) + '</td><td>' + esc(s.ageGroup) + '</td><td>' + esc(s.gender) + '</td><td>' + esc(p.place || s.place) + '</td></tr>'; }).join(''); }).join(''); }).join('') + '</tbody></table></div>';
+ }
+ function call(txt, fn, args, ok) {
+  if (X.busy) return; X.busy = true; if (typeof showLoader === 'function') showLoader(txt);
+  var end = function() { X.busy = false; if (typeof hideLoader === 'function') hideLoader(); };
+  var r = google.script.run.withSuccessHandler(function(v) { end(); if (v && v.success) ok(v); else { X.msg = (v && v.message) === 'अनधिकृत विनंती.' ? 'सर्व्हरवरील राज्य निवड फाईल अजून टाकलेली नाही.' : (v && v.message) || 'माहिती मिळाली नाही.'; if (X.d) alert(X.msg); render(); } })
+   .withFailureHandler(function() { end(); X.msg = 'इंटरनेट तपासून पुन्हा प्रयत्न करा.'; if (X.d) alert(X.msg); render(); });
+  r[fn].apply(r, args);
+ }
+ function load() { X.dr = {}; X.extra = null; render(); call('माहिती येत आहे...', 'stateGet', [], function(v) { X.d = v; render(); }); }
+ function withStu(cb) { if (X.extra) return cb(); call('खेळाडूंची माहिती येत आहे...', 'stateStudents', [], function(v) { X.extra = v.students || []; cb(); }); }
+ function save(g, clr) {
+  var d = draft(g), n = 0; if (!clr) Object.keys(d.pl).forEach(function(i) { if (d.pl[i]) n++; });
+  if (!clr && !n) return alert('खेळाडू निवडा.');
+  if (!clr && team(g) && !d.place) return alert('विभागीय स्तरावरील क्रमांक निवडा.');
+  if (clr && !confirm('या गटाची राज्य निवड काढायची का?')) return;
+  call('जतन करत आहे...', 'stateSave', [{ groupKey: g.groupKey, place: d.place, pl: clr ? {} : d.pl }], function(v) { delete X.dr[g.groupKey]; X.d = v; X.extra = null; render(); alert(v.message); });
+ }
+ document.addEventListener('change', function(e) {
+  var t = e.target, a = t && t.getAttribute && t.getAttribute('data-st'); if (!a) return;
+  if (a === 'sp') { X.sp = t.value; return render(); } if (a === 'f') { X.f = t.value; return render(); }
+  var g = grp(t); if (!g) return; var d = draft(g);
+  if (a === 'place') d.place = t.value; else if (a === 'ck') d.pl[t.getAttribute('data-id')] = t.checked ? 1 : ''; else if (a === 'pl') d.pl[t.getAttribute('data-id')] = t.value;
+ });
+ function grp(t) { var c = t.closest('[data-stk]'), k = c && c.getAttribute('data-stk'); return X.d && gs().filter(function(g) { return g.groupKey === k; })[0]; }
+ document.addEventListener('toggle', function(e) { var k = e.target.getAttribute && e.target.getAttribute('data-stk'); if (k) X.open[k] = e.target.open; }, true);
+ document.addEventListener('click', function(e) {
+  var t = e.target.closest ? e.target.closest('button[data-st]') : null; if (!t) return; var a = t.getAttribute('data-st');
+  if (a === 'save' || a === 'clr') { var g = grp(t); if (g) save(g, a === 'clr'); }
+  else if (a === 'doc') withStu(function() { window.__fs.st(ov(), t.getAttribute('data-set'), t.getAttribute('data-f'), t.getAttribute('data-m')); });
+  else if (a === 'lp') window.printHtmlInIsoA4('<div style="text-align:center;margin-bottom:8px;"><h2 style="font-size:18px;">एकात्मिक आदिवासी विकास प्रकल्प यावल, जि. जळगाव</h2><h3 style="font-size:15px;">राज्यस्तरीय क्रीडा स्पर्धा सन २०२६-२७ — निवड यादी</h3></div>' + listH(), 'राज्यस्तरीय_निवड_यादी', false);
+  else if (a === 'xl') call('Excel तयार होत आहे...', 'stateExcel', [], function(v) { var b = atob(v.b64), n = b.length, u = new Uint8Array(n); while (n--) u[n] = b.charCodeAt(n); var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); l.download = v.name; document.body.appendChild(l); l.click(); setTimeout(function() { URL.revokeObjectURL(l.href); l.remove(); }, 800); });
+ });
+ /* शाळा, बीट: लॉगिनवर; अधिकारी: शाळा यादीत */
+ function quiet() { try { google.script.run.withSuccessHandler(function(v) { if (!v || !v.success) return; if (v.mine) { X.mine = v.mine; banner(); } else { X.tag = v.state; if (!X.d) X.d = v; document.querySelectorAll('.link-school').forEach(function(n) { if (!n.nextElementSibling || n.nextElementSibling.tagName === 'BR') n.insertAdjacentHTML('afterend', window.__st.tag(n.textContent)); }); } }).withFailureHandler(function() {}).stateGet(); } catch (e) {} }
+ function banner() {
+  var m = document.querySelector('main.container'), o = document.getElementById('stBanner'), eo = role() === 'Extension_Officer'; if (o) o.remove(); if (!m || !X.mine || !X.mine.length) return;
+  var b = document.createElement('details'); b.id = 'stBanner'; b.className = 'card'; b.style.cssText = 'border:2px solid #047857;background:#ecfdf5;margin-bottom:12px;';
+  b.innerHTML = '<summary style="cursor:pointer;font-weight:800;color:#065f46;font-size:15px;min-height:32px;">🏅 राज्यस्तरीय स्पर्धेसाठी ' + (eo ? 'तुमच्या बीटमधील' : 'तुमच्या शाळेची') + ' निवड: ' + X.mine.length + '</summary><div class="table-wrap" style="margin-top:8px;"><table class="data-table"><thead><tr><th>खेळाडू</th>' + (eo ? '<th>शाळा</th>' : '') + '<th>खेळ प्रकार</th><th>वयोगट</th><th>विभागीय क्रमांक</th></tr></thead><tbody>' + X.mine.map(function(p) { return '<tr><td><b>' + esc(p.name) + '</b>' + (p.kind === 'राखीव' ? ' (राखीव)' : '') + '</td>' + (eo ? '<td style="font-size:12px;">' + esc(p.school) + '</td>' : '') + '<td>' + esc(p.sport) + '</td><td>' + esc(p.ageGroup) + '</td><td>' + esc(p.place) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  m.insertBefore(b, m.firstChild);
+ }
+ window.__st = { load: load, tag: function(n) {
+  var L = (X.d && X.d.state) || X.tag, c = {}, k = String(n || '').trim(); if (!L) return ''; L.forEach(function(s) { all(s).forEach(function(p) { if (String(p.school).trim() === k) c[p.studentId] = 1; }); });
+  var q = Object.keys(c).length; return q ? ' <span style="display:inline-block;background:#d1fae5;color:#065f46;border:1px solid #047857;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;">🏅 राज्य निवड: ' + q + '</span>' : '';
+ } };
+ var seen = '';
+ function ensureTab() {
+  var r = role(), id = r + '|' + ((typeof SESSION !== 'undefined' && SESSION && SESSION.userId) || '');
+  if (r && seen !== id) { seen = id; X.d = X.mine = X.tag = X.extra = null; X.dr = {}; var o = document.getElementById('stBanner'); if (o) o.remove(); if (off() || ['Headmaster', 'Sports_Teacher', 'Extension_Officer'].indexOf(r) >= 0) setTimeout(quiet, 1500); }
+  if (!off()) return;
+  var nav = document.getElementById('navTabs');
+  if (nav && !document.getElementById('btn_state')) { var b = document.createElement('button'); b.id = 'btn_state'; b.className = 'nav-btn'; b.textContent = '🏅 राज्य निवड'; b.onclick = function() { window.switchTab('state'); }; nav.appendChild(b); }
+  var m = document.querySelector('main.container');
+  if (m && !document.getElementById('tab_state')) { var s = document.createElement('section'); s.id = 'tab_state'; s.className = 'tab-section hidden'; s.innerHTML = '<div id="stateRoot"></div>'; m.appendChild(s); }
+ }
+ function installNav() {
+  var base = window.renderNavTabs; if (typeof base !== 'function' || base.__t19) return;
+  var w = function() { var r = base.apply(this, arguments); try { ensureTab(); } catch (e) {} return r; }; w.__t19 = true; window.renderNavTabs = w;
+  var bs = window.switchTab, w2 = function(t) { var r = bs.apply(this, arguments); if (t === 'state') load(); return r; }; w2.__t19 = true; window.switchTab = w2;
+  try { ensureTab(); } catch (e) {}
+ }
+ if (document.readyState === 'complete') setTimeout(installNav, 3900); else window.addEventListener('load', function() { setTimeout(installNav, 3900); });
 })();
 /* ===== T18: विभागीय एकत्रित Excel (PO / TECH_HEAD) ===== */
 (function() {
