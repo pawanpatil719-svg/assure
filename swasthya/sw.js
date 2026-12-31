@@ -1,6 +1,6 @@
 /* स्वास्थ्य ट्रॅक: फक्त पाने जतन; आरोग्य माहिती कधीही फोनवर जतन होत नाही */
 /* आधी जतन प्रत (लगेच उघडते); नवीन आवृत्ती पार्श्वभूमीत पूर्ण आल्यावरच बदलते. प्रत्येक अपडेटमध्ये C बदलणे आवश्यक. */
-const C='swasthya-3',F=['./','index.html','style.css','app.js','config.js'],CK=['app.js','index.html','style.css'],LIVE=/\/config\.js$/;
+const C='swasthya-4',F=['./','index.html','style.css','app.js','config.js'],CK=['app.js','index.html','style.css'],LIVE=/\/config\.js$/;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C),L=await Promise.all(F.map(async u=>{const r=await fetch(new Request(u,{cache:'reload'}));if(!r.ok)throw Error(u);if(CK.includes(u)&&!(await r.clone().text()).includes(C))throw Error('जुनी प्रत: '+u);return [u,r]}));for(const[u,r]of L)await c.put(u,r);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^swasthya-/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

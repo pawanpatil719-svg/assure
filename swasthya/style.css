@@ -1,4 +1,4 @@
-/* swasthya-3 */
+/* swasthya-4 */
 :root{color-scheme:light;--bg:#f8fafc;--card:#fff;--ink:#0f1c24;--mut:#52636e;--line:#cbd5dc;--teal:#1d6336;--fill:#1d6336;--nav:#14532d;--soft:#e6f4ec;--red:#b4232a;--redb:#fdeeee;--amb:#8a5300;--ambb:#fdf3d7;--grn:#136b41;--grnb:#dff7ea}
 [data-theme=dark]{color-scheme:dark;--bg:#0b1610;--card:#122119;--ink:#e7f4ec;--mut:#9ab5a5;--line:#284234;--teal:#8fd9ae;--soft:#1a3526;--red:#fda4af;--redb:#3d181e;--amb:#fcd34d;--ambb:#3b2a10;--grn:#86efac;--grnb:#143524}
 *{box-sizing:border-box;min-width:0}
