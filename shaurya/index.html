@@ -7427,7 +7427,7 @@ function ensureTab() {
   if (!root) return;
   var sel = function(id, opts, cur) { return '<select id="' + id + '" onchange="window.__pz.setF()"><option value="">सर्व</option>' + opts.map(function(o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
   var head = '<div class="card" style="border-left:5px solid #b45309;background:linear-gradient(135deg,#fffbeb,#f8fafc);"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><h2 style="font-size:16px;color:#78350f;margin:0;">🏆 बक्षीस वितरण यादी</h2><p style="font-size:12px;color:#475569;margin:2px 0 0;">फक्त EI ने मंजूर केलेले निकाल येथे येतात. वैयक्तिक: वयोगट, लिंग व खेळ निहाय. सांघिक: बीट नावाने.</p></div>' +
-   '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-secondary" onclick="window.__pz.load()">🔄 ताजी स्थिती</button><button type="button" class="btn btn-sm btn-primary" onclick="window.__pz.print()">🖨 PDF / प्रिंट</button><button type="button" class="btn btn-sm btn-success" onclick="window.__pz.csv()">📊 Excel (CSV)</button></div></div>' +
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-secondary" onclick="window.__pz.load()">🔄 ताजी स्थिती</button><button type="button" class="btn btn-sm btn-primary" onclick="window.__pz.print()">🖨 PDF / प्रिंट</button><button type="button" class="btn btn-sm btn-success" onclick="window.__pz.csv()">📊 Excel</button></div></div>' +
    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;"><div><label class="field-lbl">वयोगट</label>' + sel('pzAge', AGES.map(function(a) { return [a, a]; }), PZ.f.age) + '</div><div><label class="field-lbl">लिंग</label>' + sel('pzGen', GENS.map(function(g) { return [g, genLbl(g)]; }), PZ.f.gen) + '</div><div><label class="field-lbl">प्रकार</label>' + sel('pzType', [['IND', 'वैयक्तिक'], ['TEAM', 'सांघिक / रिले']], PZ.f.type) + '</div></div></div>';
   if (!PZ.data) { root.innerHTML = head + '<div class="card" style="text-align:center;padding:20px;color:#64748b;">लोड होत आहे...</div>'; return; }
   var b = build();
@@ -7465,12 +7465,8 @@ function ensureTab() {
     rows.push(['सांघिक', x.ageGroup, x.gender, x.sport, 1, x.winner, '', x.winner, '', '']);
     rows.push(['सांघिक', x.ageGroup, x.gender, x.sport, 2, x.runnerUp, '', x.runnerUp, '', '']);
    });
-   var txt = '\ufeff' + rows.map(function(r) { return r.map(csvCell).join(','); }).join('\r\n');
-   try {
-    var blob = new Blob([txt], { type: 'text/csv;charset=utf-8;' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'Bakshis_Vitaran_Yadi.csv'; document.body.appendChild(a); a.click();
-    setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-   } catch (e) { alert('फाईल तयार करता आली नाही.'); }
+   var td = function(t, v) { return '<' + t + ' style="border:1px solid #000">' + esc(v) + '</' + t + '>'; };
+   window.__xlsx('<table><tr><td colspan="10" style="font-size:14pt;">बक्षीस वितरण यादी</td></tr>' + rows.map(function(r, i) { return '<tr>' + r.map(function(v) { return td(i ? 'td' : 'th', v); }).join('') + '</tr>'; }).join('') + '</table>', 'Bakshis_Vitaran_Yadi');
   }
  };
  function ensureTab() {
@@ -7499,6 +7495,63 @@ function ensureTab() {
  }
  if (document.readyState === 'complete') setTimeout(installNav, 72);
  else window.addEventListener('load', function() { setTimeout(installNav, 72); });
+})();
+/* ===== खरी Excel (.xlsx): HTML तक्त्यातून; विलीन ओळी, रकाना रुंदी व बॉर्डरसह. आकडे संख्या म्हणून, लांब क्रमांक (UDISE, PEN, मोबाइल) मजकूर म्हणून ===== */
+window.__xlsx = (function() {
+ var T = null, enc = new TextEncoder();
+ function crc(u) { if (!T) { T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } } var r = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) r = T[(r ^ u[i]) & 255] ^ (r >>> 8); return (r ^ 0xFFFFFFFF) >>> 0; }
+ function zip(F) {
+  var parts = [], cen = [], off = 0, d = new Date(), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5);
+  function b(L) { var n = 0; L.forEach(function(x) { n += x[1]; }); var u = new Uint8Array(n), v = new DataView(u.buffer), p = 0; L.forEach(function(x) { if (x[1] === 2) v.setUint16(p, x[0], true); else v.setUint32(p, x[0], true); p += x[1]; }); return u; }
+  F.forEach(function(f) {
+   var nm = enc.encode(f[0]), u = enc.encode(f[1]), c = crc(u), h = [[20, 2], [0x800, 2], [0, 2], [tm, 2], [dt, 2], [c, 4], [u.length, 4], [u.length, 4], [nm.length, 2], [0, 2]];
+   parts.push(b([[0x04034b50, 4]].concat(h)), nm, u); cen.push(b([[0x02014b50, 4], [20, 2]].concat(h, [[0, 2], [0, 2], [0, 2], [0, 4], [off, 4]])), nm); off += 30 + nm.length + u.length;
+  });
+  var cs = cen.reduce(function(a, x) { return a + x.length; }, 0);
+  return new Blob(parts.concat(cen, [b([[0x06054b50, 4], [0, 2], [0, 2], [F.length, 2], [F.length, 2], [cs, 4], [off, 4], [0, 2]])]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+ }
+ function x(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+ function col(n) { var s = ''; for (n++; n; n = (n - 1 - (n - 1) % 26) / 26) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }
+ function len(s) { return String(s).replace(/[\u0900-\u0903\u093A-\u093C\u0941-\u0948\u094D\u0951-\u0957\u0962\u0963]/g, '').length * 1.15; }
+ /* html: <table> मधील ओळी. style मध्ये border असल्यास चौकट; font-size:14pt = मुख्य शीर्षक */
+ function make(html) {
+  var trs = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('tr'), used = {}, G = [], M = [], nc = 1, W = [];
+  [].forEach.call(trs, function(tr, r) {
+   var c = 0; G[r] = G[r] || {};
+   [].forEach.call(tr.children, function(e) {
+    while (used[r + ',' + c]) c++;
+    var cs = +e.getAttribute('colspan') || 1, rs = Math.min(+e.getAttribute('rowspan') || 1, trs.length - r), st = e.getAttribute('style') || '', tx = (e.textContent || '').trim(), s = /14pt/.test(st) ? 1 : e.tagName === 'TH' ? 3 : /border/.test(st) ? 4 : 2;
+    if (!tx && !/border/.test(st)) s = 0;
+    for (var i = 0; i < rs; i++) for (var j = 0; j < cs; j++) { used[(r + i) + ',' + (c + j)] = 1; (G[r + i] = G[r + i] || {})[c + j] = { s: s, t: i || j ? '' : tx, cs: cs, rs: rs, h: i || j }; }
+    if (cs > 1 || rs > 1) M.push(col(c) + (r + 1) + ':' + col(c + cs - 1) + (r + rs));
+    if (cs === 1 && tx) { var w = s === 3 ? Math.max.apply(null, tx.split(/\s+/).map(len)) : Math.min(len(tx), 30); W[c] = Math.max(W[c] || 0, w); }
+    c += cs; nc = Math.max(nc, c);
+   });
+  });
+  for (var k = 0; k < nc; k++) W[k] = Math.round((Math.max(4, W[k] || 7) + 2) * 10) / 10;
+  var rows = G.map(function(g, r) {
+   var ht = 1, o = ''; Object.keys(g).map(Number).sort(function(a, b) { return a - b; }).forEach(function(c) {
+    var v = g[c], ref = col(c) + (r + 1); if (!v.h && v.t) { var w = 0; for (var j = 0; j < v.cs; j++) w += W[c + j]; ht = Math.max(ht, Math.ceil(len(v.t) * (v.s === 1 ? 1.3 : 1) / Math.max(1, w - 1)) / v.rs); }
+    o += v.t === '' ? '<c r="' + ref + '" s="' + v.s + '"/>' : /^(0|[1-9]\d{0,5})$/.test(v.t) ? '<c r="' + ref + '" s="' + v.s + '"><v>' + v.t + '</v></c>' : '<c r="' + ref + '" s="' + v.s + '" t="inlineStr"><is><t xml:space="preserve">' + x(v.t) + '</t></is></c>';
+   });
+   return '<row r="' + (r + 1) + '" ht="' + Math.min(400, Math.round(Math.ceil(ht) * 16 + 4)) + '" customHeight="1">' + o + '</row>';
+  }).join('');
+  var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', N = 'http://schemas.openxmlformats.org/', S = N + 'spreadsheetml/2006/main', R = N + 'officeDocument/2006/relationships', P = N + 'package/2006/', al = '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>', bd = ['left', 'right', 'top', 'bottom'].map(function(q) { return '<' + q + ' style="thin"><color auto="1"/></' + q + '>'; }).join(''), F = function(sz, b) { return '<font>' + (b ? '<b/>' : '') + '<sz val="' + sz + '"/><name val="Nirmala UI"/></font>'; }, xf = function(f, l, b) { return '<xf numFmtId="0" fontId="' + f + '" fillId="' + l + '" borderId="' + b + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' + al; };
+  return zip([
+   ['[Content_Types].xml', H + '<Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ['_rels/.rels', H + '<Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ['xl/workbook.xml', H + '<workbook xmlns="' + S + '" xmlns:r="' + R + '"><sheets><sheet name="प्रपत्र" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+   ['xl/_rels/workbook.xml.rels', H + '<Relationships xmlns="' + P + 'relationships"><Relationship Id="rId1" Type="' + R + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + R + '/styles" Target="styles.xml"/></Relationships>'],
+   ['xl/styles.xml', H + '<styleSheet xmlns="' + S + '"><fonts count="3">' + F(11) + F(14, 1) + F(11, 1) + '</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + bd + '<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' + xf(1, 0, 0) + xf(2, 0, 0) + xf(2, 2, 1) + xf(0, 0, 1) + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+   ['xl/worksheets/sheet1.xml', H + '<worksheet xmlns="' + S + '"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>' + W.map(function(w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + rows + '</sheetData>' + (M.length ? '<mergeCells count="' + M.length + '">' + M.map(function(m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>' : '') + '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>']
+  ]);
+ }
+ return function(html, name) {
+  try {
+   var a = document.createElement('a'); a.href = URL.createObjectURL(make(html)); a.download = String(name).replace(/[\\/:*?"<>|]+/g, '_') + '.xlsx'; document.body.appendChild(a); a.click();
+   setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  } catch (e) { alert('Excel फाईल तयार करता आली नाही: ' + e.message); }
+ };
 })();
 /* ===== T14: विभागीय संघ प्रपत्रे (मुख्य + राखीव) — PDF / Excel ===== */
 (function() {
@@ -7719,7 +7772,7 @@ function ensureTab() {
     var S = buildSets(), f = STF.filter(function(x) { return x.id === formId; })[0], r = buildForm(setKey, f, S);
     if (S.missing.length) alert('नोंदणी यादीत न सापडलेले खेळाडू: ' + S.missing.join(', '));
     if (!r) { alert('या प्रपत्रासाठी खेळाडू उपलब्ध नाहीत.'); return; }
-    if (mode === 'xls') download(r.title + '.xls', toXls(r.html), 'application/vnd.ms-excel'); else window.printHtmlInIsoA4(r.html, r.title, formId === 'ID');
+    if (mode === 'xls') window.__xlsx(toXls(r.html), r.title); else window.printHtmlInIsoA4(r.html, r.title, formId === 'ID');
    } catch (e) { alert('प्रपत्र तयार करताना त्रुटी: ' + e.message); } finally { FS.ov = null; }
   },
   load: function() {
@@ -7743,7 +7796,7 @@ function ensureTab() {
     var S = buildSets(), f = FORMS.filter(function(x) { return x.id === formId; })[0];
     var r = buildForm(setKey, f, S);
     if (!r) { alert('या प्रपत्रासाठी खेळाडू उपलब्ध नाहीत.'); return; }
-    if (mode === 'xls') download(r.title + '.xls', toXls(r.html), 'application/vnd.ms-excel');
+    if (mode === 'xls') window.__xlsx(toXls(r.html), r.title);
     else if (mode === 'csv') download(r.title + '.csv', toCsv(r.html), 'text/csv');
     else if (typeof window.printHtmlInIsoA4 === 'function') window.printHtmlInIsoA4(r.html, r.title, false);
     else alert('प्रिंट सुविधा उपलब्ध नाही.');
